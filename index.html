@@ -692,6 +692,106 @@
     gap: 6px;
   }
   .lvl-core-line b { color: #fde68a; }
+
+  /* Codex (도감) Modal */
+  .codex-box {
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    background: rgba(15, 23, 42, 0.97);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-top: 4px solid #38bdf8;
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+  }
+  .codex-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .codex-tab {
+    background: rgba(30, 41, 59, 0.8);
+    border: 2px solid rgba(148, 163, 184, 0.24);
+    border-radius: 10px;
+    padding: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .codex-tab.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+    color: #f8fafc;
+  }
+  .codex-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .codex-filter-btn {
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 999px;
+    padding: 4px 11px;
+    color: #94a3b8;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .codex-filter-btn.active {
+    background: rgba(168, 85, 247, 0.25);
+    border-color: #c084fc;
+    color: #f3e8ff;
+  }
+  .codex-list {
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+    padding-right: 4px;
+  }
+  .codex-card {
+    background: rgba(30, 41, 59, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .codex-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .codex-card-name { font-size: 13.5px; font-weight: 900; color: #f8fafc; }
+  .codex-role-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .codex-role-dealer { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+  .codex-role-tank   { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+  .codex-desc { color: #cbd5e1; line-height: 1.42; font-size: 11.5px; }
+  .codex-evo-box {
+    margin-top: 2px;
+    background: rgba(15, 23, 42, 0.75);
+    border-left: 3px solid #fbbf24;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    color: #fde68a;
+    line-height: 1.42;
+  }
   .lvl-top-bar {
     display: flex;
     align-items: center;
@@ -1011,7 +1111,10 @@
         </div>
       </button>
     </div>
-    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+    <div style="margin-top:12px;">
+      <button class="btn-secondary" id="btnOpenCodex" style="width:100%;padding:10px;border-color:rgba(56,189,248,0.55);color:#bae6fd;background:rgba(14,116,144,0.22);font-weight:800;">📖 도감 (30종 무기 · 20종 능력치)</button>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-secondary" id="btnMenuFullscreen" style="flex:1;min-width:130px;padding:10px;">⛶ 전체화면 전환</button>
       <button class="btn-secondary" id="btnInstallApp" style="flex:1;min-width:130px;padding:10px;border-color:rgba(168,85,247,0.55);color:#e9d5ff;background:rgba(147,51,234,0.2);">📲 앱으로 설치</button>
     </div>
@@ -1031,6 +1134,26 @@
       <b style="color:#fde047;">💡 팁:</b> 설치된 앱으로 실행하면 주소창 없는 <b>완전 전체화면</b>으로 1인용·2인용 온라인 방 모두 플레이할 수 있습니다!
     </div>
     <button class="btn-primary" id="btnCloseInstallGuide" style="width:100%;">확인</button>
+  </div>
+</div>
+
+<!-- CODEX (도감) OVERLAY -->
+<div class="overlay" id="codexOverlay">
+  <div class="codex-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="font-size:18px;font-weight:900;color:#7dd3fc;">📖 무기·능력치 도감</div>
+      <button class="btn-secondary" id="btnCloseCodex" style="padding:5px 12px;font-size:12px;">✕ 닫기</button>
+    </div>
+    <div class="codex-tabs">
+      <button type="button" class="codex-tab active" id="codexTabWeapons">⚔️ 무기 도감 (30종)</button>
+      <button type="button" class="codex-tab" id="codexTabPassives">✨ 능력치 도감 (20종)</button>
+    </div>
+    <div class="codex-filters">
+      <button type="button" class="codex-filter-btn active" data-cfilter="all">전체 보기</button>
+      <button type="button" class="codex-filter-btn" data-cfilter="dealer">🔥 딜러 계열</button>
+      <button type="button" class="codex-filter-btn" data-cfilter="tank">🛡️ 탱커·유틸 계열</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
   </div>
 </div>
 
@@ -1279,12 +1402,12 @@
 
   const WEAPONS = {
     // 기존 20종 무기 (딜러/탱커 진화 조합 균형 재배치)
-    slash:       { id: 'slash',       name: '성검 참격',     evoName: '차원 절단검',     icon: '⚔️',  evoIcon: '🩸', color: '#38bdf8', evoColor: '#f43f5e', pair: 'might',     desc: '가장 가까운 적을 자동 조준해 베는 넓은 검기 참격', evoDesc: '360° 초광역 차원 참격 + 적중 시 흡혈' },
+    slash:       { id: 'slash',       name: '성검 참격',     evoName: '차원 절단검',     icon: '⚔️',  evoIcon: '🩸', color: '#38bdf8', evoColor: '#f43f5e', pair: 'might',     desc: '성검을 부채꼴로 휘둘러 검날에 닿는 적을 베어냄 (범위 증가 시 거대 검)', evoDesc: '쌍 거대 차원 대검이 360° 회전 참격 + 적중 시 흡혈' },
     bolt:        { id: 'bolt',        name: '마력 화살',     evoName: '성운 추적포',     icon: '🏹',  evoIcon: '🌠', color: '#a78bfa', evoColor: '#e879f9', pair: 'amount',    desc: '가장 가까운 적에게 유도되는 마력 화살', evoDesc: '초고속 관통 성운탄 연속 발사' },
     fireball:    { id: 'fireball',    name: '화염구',        evoName: '지옥불 유성',     icon: '🔥',  evoIcon: '☄️', color: '#fb923c', evoColor: '#ef4444', pair: 'area',      desc: '적중 시 폭발하는 강렬한 화염구', evoDesc: '초대형 연쇄 폭발 화구 투척' },
     knives:      { id: 'knives',      name: '투척 단검',     evoName: '천 개의 비수',    icon: '🗡️',  evoIcon: '💠', color: '#cbd5e1', evoColor: '#22d3ee', pair: 'haste',     desc: '가장 가까운 적에게 고속 단검 자동 연사', evoDesc: '부채꼴 초고속 관통 비수 폭풍' },
     orbit:       { id: 'orbit',       name: '수호의 방패',   evoName: '불멸의 성벽',     icon: '🛡️',  evoIcon: '☀️', color: '#60a5fa', evoColor: '#fbbf24', pair: 'armor',     desc: '주위를 회전하며 적을 밀쳐내는 방패', evoDesc: '초고속 이중 궤도 황금 방패' },
-    cyclone:     { id: 'cyclone',     name: '회오리 바람',   evoName: '태풍의 눈',       icon: '🌪️',  evoIcon: '🌀', color: '#34d399', evoColor: '#2dd4bf', pair: 'speed',     desc: '캐릭터 주변을 빙빙 돌며 바깥으로 퍼져나가는 나선 태풍', evoDesc: '거대 쌍태풍이 주위를 휩쓸며 적을 끌어당겨 분쇄' },
+    cyclone:     { id: 'cyclone',     name: '회오리 바람',   evoName: '태풍의 눈',       icon: '🌪️',  evoIcon: '🌀', color: '#94a3b8', evoColor: '#cbd5e1', pair: 'speed',     desc: '주변에 회색 토네이도가 형성되어 회전하다 자연스럽게 흩어지며 타격', evoDesc: '거대 폭풍 토네이도 군단이 적을 끌어당기며 휩쓴 뒤 폭발 분산' },
     lightning:   { id: 'lightning',   name: '연쇄 번개',     evoName: '뇌신의 심판',     icon: '⚡',  evoIcon: '🌩️', color: '#fde047', evoColor: '#38bdf8', pair: 'xpBoost',   desc: '적들 사이를 튕기며 타격하는 연쇄 낙뢰', evoDesc: '다중 초전도 연쇄 번개 폭격' },
     aura:        { id: 'aura',        name: '신성한 성역',   evoName: '천상의 영역',     icon: '✨',  evoIcon: '🌟', color: '#fef08a', evoColor: '#f59e0b', pair: 'regen',     desc: '주변 적에게 지속 피해와 둔화 부여', evoDesc: '초광역 황금 성역 + 강력한 둔화' },
     boomerang:   { id: 'boomerang',   name: '부메랑 낫',     evoName: '사신의 대낫',     icon: '🪃',  evoIcon: '💀', color: '#c084fc', evoColor: '#f472b6', pair: 'crit',      desc: '날아갔다가 돌아오는 관통 회전 낫', evoDesc: '거대 쌍낫 폭풍이 모든 적을 베어냄' },
@@ -1898,6 +2021,88 @@
   });
   document.getElementById('btnCloseInstallGuide').addEventListener('click', () => {
     document.getElementById('installGuideOverlay').classList.remove('active');
+  });
+
+  // ==================== CODEX (도감) UI ====================
+  const DEALER_PASSIVES = new Set(['might', 'haste', 'area', 'crit', 'critDmg', 'amount', 'pierce', 'projSpeed', 'execute', 'xpBoost']);
+  let codexTab = 'weapons';
+  let codexFilter = 'all';
+
+  function renderCodex() {
+    const list = document.getElementById('codexList');
+    document.getElementById('codexTabWeapons').classList.toggle('active', codexTab === 'weapons');
+    document.getElementById('codexTabPassives').classList.toggle('active', codexTab === 'passives');
+    document.querySelectorAll('.codex-filter-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-cfilter') === codexFilter);
+    });
+
+    if (codexTab === 'weapons') {
+      const items = WEAPON_IDS.map(id => WEAPONS[id]).filter(w => {
+        const isDealer = DEALER_PASSIVES.has(w.pair);
+        if (codexFilter === 'dealer') return isDealer;
+        if (codexFilter === 'tank') return !isDealer;
+        return true;
+      });
+      list.innerHTML = items.map(w => {
+        const pairP = PASSIVES[w.pair];
+        const isDealer = DEALER_PASSIVES.has(w.pair);
+        return `
+          <div class="codex-card">
+            <div class="codex-card-top">
+              <span class="codex-card-name">${w.icon} ${w.name}</span>
+              <span class="codex-role-badge ${isDealer ? 'codex-role-dealer' : 'codex-role-tank'}">${isDealer ? '🔥 딜러' : '🛡️ 탱커·유틸'}</span>
+            </div>
+            <div class="codex-desc">${w.desc}</div>
+            <div class="codex-evo-box">
+              <div>조합: <b>${pairP.icon} ${pairP.name}</b> → <b>${w.evoIcon} ★${w.evoName}</b></div>
+              <div style="color:#fef08a;margin-top:2px;">${w.evoDesc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } else {
+      const items = PASSIVE_IDS.map(id => PASSIVES[id]).filter(p => {
+        const isDealer = DEALER_PASSIVES.has(p.id);
+        if (codexFilter === 'dealer') return isDealer;
+        if (codexFilter === 'tank') return !isDealer;
+        return true;
+      });
+      list.innerHTML = items.map(p => {
+        const isDealer = DEALER_PASSIVES.has(p.id);
+        const maxLv = p.maxLv || MAX_LEVEL;
+        const linked = WEAPON_IDS.filter(wid => WEAPONS[wid].pair === p.id).map(wid => `${WEAPONS[wid].icon} ${WEAPONS[wid].name} (★${WEAPONS[wid].evoName})`);
+        return `
+          <div class="codex-card">
+            <div class="codex-card-top">
+              <span class="codex-card-name">${p.icon} ${p.name} <span style="font-size:11px;color:#94a3b8;font-weight:700;">최대 Lv.${maxLv}</span></span>
+              <span class="codex-role-badge ${isDealer ? 'codex-role-dealer' : 'codex-role-tank'}">${isDealer ? '🔥 딜러' : '🛡️ 탱커·유틸'}</span>
+            </div>
+            <div class="codex-desc"><b>레벨당 효과:</b> ${p.desc}</div>
+            <div class="codex-evo-box">
+              진화 연계: ${linked.length ? linked.join(' / ') : '없음'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  document.getElementById('btnOpenCodex').addEventListener('click', () => {
+    initAudio();
+    playTone(520, 'sine', 0.05, 0.05);
+    renderCodex();
+    document.getElementById('codexOverlay').classList.add('active');
+  });
+  document.getElementById('btnCloseCodex').addEventListener('click', () => {
+    document.getElementById('codexOverlay').classList.remove('active');
+  });
+  document.getElementById('codexTabWeapons').addEventListener('click', () => { codexTab = 'weapons'; renderCodex(); });
+  document.getElementById('codexTabPassives').addEventListener('click', () => { codexTab = 'passives'; renderCodex(); });
+  document.querySelectorAll('.codex-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      codexFilter = btn.getAttribute('data-cfilter');
+      renderCodex();
+    });
   });
 
   document.getElementById('btnMute').addEventListener('click', () => {
@@ -2934,17 +3139,30 @@
 
     switch (wid) {
       case 'slash': {
-        baseCd = evo ? 0.65 : 1.05;
-        const rad = 98 * area, dmg = 26 * dmgScale, baseAng = getAutoAimAngle(p, 520);
-        const spread = evo ? Math.PI * 0.55 : 1.35;
-        const dirs = evo ? [0, Math.PI/2, Math.PI, -Math.PI/2] : (lv >= 4 ? [baseAng, baseAng + Math.PI] : [baseAng]);
+        baseCd = evo ? 0.68 : 1.05;
+        const rad = (evo ? 132 : 112) * area;
+        const dmg = 27 * dmgScale;
+        const baseAng = getAutoAimAngle(p, 540);
+        const spread = evo ? Math.PI * 2.0 : 1.85;
+        const dirs = (evo || lv >= 4) ? [baseAng, baseAng + Math.PI] : [baseAng];
+        const swingDur = evo ? 0.34 : 0.25;
         dirs.forEach(ang => {
-          beams.push({ type: 'arc', x: p.x, y: p.y, r: rad, ang, spread, color: col, life: 0.24, maxLife: 0.24 });
-          enemies.forEach(e => {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= rad + e.r) {
-              const ea = Math.atan2(e.y - p.y, e.x - p.x);
-              if (evo || Math.abs(Math.atan2(Math.sin(ea - ang), Math.cos(ea - ang))) <= spread / 2 + 0.08) dealDamage(p, e, dmg, 14, p.x, p.y, 0, evo ? 0.8 : 0);
-            }
+          beams.push({
+            type: 'sword_swing',
+            owner: p,
+            x: p.x, y: p.y,
+            r: rad,
+            startAng: ang - spread / 2,
+            ang: ang - spread / 2,
+            spread,
+            w: Math.max(12, Math.round((evo ? 22 : 14) * Math.sqrt(area))),
+            color: col,
+            evo,
+            dmg,
+            lifesteal: evo ? 0.9 : 0,
+            life: swingDur,
+            maxLife: swingDur,
+            hitSet: new Set()
           });
         });
         break;
@@ -2979,29 +3197,32 @@
       }
       case 'orbit': case 'aura': baseCd = 999; break;
       case 'cyclone': {
-        baseCd = evo ? 0.85 : 1.45;
-        const cnt = 2 + Math.floor(extraAmt / 2) + (evo ? 2 : 0);
+        baseCd = evo ? 1.1 : 1.75;
+        const cnt = 2 + Math.floor(extraAmt / 2) + (evo ? 1 : 0);
         const startAng = getAutoAimAngle(p, 520);
+        const life = (evo ? 2.6 : 2.0) * pDur;
+        const startDist = (evo ? 96 : 78) * Math.sqrt(area);
         for (let i = 0; i < cnt; i++) {
           const ang = startAng + (Math.PI * 2 * i) / cnt;
           projectiles.push({
             owner: p,
-            x: p.x + Math.cos(ang) * 36,
-            y: p.y + Math.sin(ang) * 36,
+            x: p.x + Math.cos(ang) * startDist,
+            y: p.y + Math.sin(ang) * startDist,
             vx: 0, vy: 0,
-            r: (evo ? 28 : 21) * Math.sqrt(area),
-            dmg: 22 * dmgScale,
+            r: (evo ? 34 : 25) * Math.sqrt(area),
+            dmg: 14 * dmgScale,
             pierce: 999,
-            life: evo ? 3.2 : 2.5,
+            life,
+            maxLife: life,
             color: col,
             shape: 'cyclone',
             spiral: true,
             orbitAng: ang,
-            orbitDist: 36,
-            orbitSpeed: evo ? 5.2 : 4.3,
-            expandSpeed: (evo ? 115 : 98) * Math.sqrt(area),
+            orbitDist: startDist,
+            orbitSpeed: evo ? 4.0 : 3.3,
+            expandSpeed: (evo ? 36 : 26) * Math.sqrt(area),
             evoCyclone: evo,
-            kb: evo ? 4 : 10,
+            kb: evo ? 3 : 8,
             hitMap: new Map()
           });
         }
@@ -3291,7 +3512,7 @@
     for (let i = 0; i < projectiles.length; i++) {
       const p = projectiles[i];
       if (Math.abs(p.x - gx) <= nearDist && Math.abs(p.y - gy) <= nearDist) {
-        nearPr.push([Math.round(p.x), Math.round(p.y), Math.round(p.vx), Math.round(p.vy), Math.round(p.r), p.color, p.shape || 'dot']);
+        nearPr.push([Math.round(p.x), Math.round(p.y), Math.round(p.vx), Math.round(p.vy), Math.round(p.r), p.color, p.shape || 'dot', p.maxLife ? Number((p.life / p.maxLife).toFixed(2)) : 1]);
       }
     }
 
@@ -3323,7 +3544,7 @@
       fe: farEs,
       pr: nearPr,
       zn: zones.map(z => [Math.round(z.x), Math.round(z.y), Math.round(z.r), z.color, z.type, Number(z.life.toFixed(2)), z.armed > 0 ? 1 : 0]),
-      bm: beams.map(b => [b.type, Math.round(b.x || b.x1), Math.round(b.y || b.y1), Math.round(b.x2 || b.r || 0), Math.round(b.y2 || 0), Number((b.ang || 0).toFixed(2)), Number((b.spread || 0).toFixed(2)), b.w || 4, b.color, Number((b.life / b.maxLife).toFixed(2))]),
+      bm: beams.map(b => [b.type, Math.round(b.x || b.x1), Math.round(b.y || b.y1), Math.round(b.x2 || b.r || 0), Math.round(b.y2 || 0), Number((b.ang || 0).toFixed(2)), Number((b.spread || 0).toFixed(2)), b.w || 4, b.color, Number((b.life / b.maxLife).toFixed(2)), b.evo ? 1 : 0]),
       gm: nearGm,
       pk: pickups.map(k => [Math.round(k.x), Math.round(k.y), k.type]),
       cp: capturePoint ? [Math.round(capturePoint.x), Math.round(capturePoint.y), capturePoint.r, Number(capturePoint.prog.toFixed(3)), capturePoint.capturing ? 1 : 0] : null,
@@ -3378,9 +3599,9 @@
     enemies = nextList;
     farEnemyDots = s.fe || [];
 
-    projectiles = s.pr.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], r: a[4], color: a[5], shape: a[6] }));
+    projectiles = s.pr.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], r: a[4], color: a[5], shape: a[6], life: a[7] ?? 1, maxLife: 1 }));
     zones = s.zn.map(a => ({ x: a[0], y: a[1], r: a[2], color: a[3], type: a[4], life: a[5], armed: a[6] }));
-    beams = s.bm.map(a => ({ type: a[0], x: a[1], y: a[2], x1: a[1], y1: a[2], x2: a[3], r: a[3], y2: a[4], ang: a[5], spread: a[6], w: a[7], color: a[8], life: a[9], maxLife: 1 }));
+    beams = s.bm.map(a => ({ type: a[0], x: a[1], y: a[2], x1: a[1], y1: a[2], x2: a[3], r: a[3], y2: a[4], ang: a[5], spread: a[6], w: a[7], color: a[8], life: a[9], maxLife: 1, evo: !!a[10], startAng: a[5] - a[6] * (1 - a[9]) }));
     gems = s.gm.map(a => ({ x: a[0], y: a[1], color: a[2], r: a[3] }));
     pickups = s.pk.map(a => ({ x: a[0], y: a[1], type: a[2] }));
     capturePoint = s.cp ? { x: s.cp[0], y: s.cp[1], r: s.cp[2], prog: s.cp[3], capturing: !!s.cp[4] } : null;
@@ -3716,7 +3937,30 @@
       }
     }
 
-    for (let i = beams.length - 1; i >= 0; i--) { beams[i].life -= dt; if (beams[i].life <= 0) beams.splice(i, 1); }
+    for (let i = beams.length - 1; i >= 0; i--) {
+      const b = beams[i];
+      b.life -= dt;
+      if (b.life <= 0) { beams.splice(i, 1); continue; }
+      if (b.type === 'sword_swing' && b.owner) {
+        b.x = b.owner.x;
+        b.y = b.owner.y;
+        const prog = Math.min(1, Math.max(0, 1 - b.life / b.maxLife));
+        b.ang = b.startAng + b.spread * prog;
+        const sx = b.x + Math.cos(b.ang) * 14, sy = b.y + Math.sin(b.ang) * 14;
+        const ex = b.x + Math.cos(b.ang) * b.r, ey = b.y + Math.sin(b.ang) * b.r;
+        const dx = ex - sx, dy = ey - sy, l2 = dx * dx + dy * dy || 1;
+        const hitHalfW = (b.w || 14) * 1.1;
+        for (let j = 0; j < enemies.length; j++) {
+          const e = enemies[j];
+          if (e.hp <= 0 || b.hitSet.has(e)) continue;
+          const t = Math.max(0, Math.min(1, ((e.x - sx) * dx + (e.y - sy) * dy) / l2));
+          if (Math.hypot(e.x - (sx + t * dx), e.y - (sy + t * dy)) <= e.r + hitHalfW) {
+            b.hitSet.add(e);
+            dealDamage(b.owner, e, b.dmg, 14, b.x, b.y, 0, b.lifesteal || 0);
+          }
+        }
+      }
+    }
 
     // Enemies
     for (let i = enemies.length - 1; i >= 0; i--) {
@@ -4531,13 +4775,67 @@
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(-9, -8); ctx.lineTo(-9, 8); ctx.moveTo(-9, 0); ctx.lineTo(-16, 0); ctx.stroke();
       } else if (pr.shape === 'cyclone') {
-        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
-        ctx.globalAlpha = 0.36; ctx.fillStyle = pr.color; ctx.fill();
-        ctx.globalAlpha = 0.95; ctx.strokeStyle = pr.color; ctx.lineWidth = 2.8; ctx.stroke();
-        const spin = elapsed * 10;
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r * 0.65, spin, spin + Math.PI * 1.15); ctx.stroke();
-        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r * 0.36, spin + Math.PI, spin + Math.PI * 2.15); ctx.stroke();
+        const lifeFrac = Math.max(0, Math.min(1, pr.life / (pr.maxLife || 2.0)));
+        const ageFrac = 1 - lifeFrac;
+        let visAlpha = 1.0, scale = 1.0, scatter = 0;
+        if (ageFrac < 0.18) {
+          const f = ageFrac / 0.18;
+          visAlpha = f;
+          scale = 0.35 + 0.65 * f;
+          scatter = (1 - f) * 0.45;
+        } else if (ageFrac > 0.72) {
+          const d = (ageFrac - 0.72) / 0.28;
+          visAlpha = Math.max(0, 1 - d);
+          scale = 1 + d * 0.42;
+          scatter = d;
+        }
+        const isStormEvo = pr.color === '#cbd5e1';
+        const rr = pr.r * scale;
+        const spin = elapsed * (isStormEvo ? 15 : 12) + (pr.x * 0.01);
+        ctx.translate(pr.x, pr.y);
+
+        // Soft swirling gray mist base (subtle, realistic)
+        const tg = ctx.createRadialGradient(0, 0, rr * 0.12, 0, 0, rr);
+        tg.addColorStop(0, isStormEvo ? 'rgba(30, 41, 59, 0.38)' : 'rgba(51, 65, 85, 0.26)');
+        tg.addColorStop(0.6, 'rgba(148, 163, 184, 0.18)');
+        tg.addColorStop(1, 'rgba(203, 213, 225, 0)');
+        ctx.globalAlpha = visAlpha;
+        ctx.fillStyle = tg;
+        ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.fill();
+
+        // Multi-layer swirling gray tornado vortex funnel rings
+        const rings = [
+          { rad: rr * 0.94, col: '#64748b', lw: 2.6, off: 0, span: 1.9 },
+          { rad: rr * 0.76, col: '#94a3b8', lw: 2.4, off: 1.8, span: 2.2 },
+          { rad: rr * 0.56, col: '#cbd5e1', lw: 2.2, off: 3.6, span: 2.4 },
+          { rad: rr * 0.34, col: '#f1f5f9', lw: 1.8, off: 5.1, span: 2.5 }
+        ];
+        rings.forEach((rg, idx) => {
+          const drift = scatter * (10 + idx * 5);
+          ctx.strokeStyle = rg.col;
+          ctx.lineWidth = rg.lw;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = visAlpha * (0.85 - idx * 0.08);
+          ctx.beginPath();
+          ctx.arc(0, 0, rg.rad + drift, spin + rg.off, spin + rg.off + rg.span);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, rg.rad + drift * 0.8, spin + rg.off + Math.PI, spin + rg.off + Math.PI + rg.span * 0.7);
+          ctx.stroke();
+        });
+
+        // Dispersing wind dust specks around the tornado rim
+        ctx.fillStyle = isStormEvo ? '#bae6fd' : '#e2e8f0';
+        for (let k = 0; k < 6; k++) {
+          const pa = spin * 1.15 + (Math.PI * 2 * k) / 6;
+          const pd = rr * (0.45 + (k % 3) * 0.24) + scatter * 22;
+          ctx.globalAlpha = visAlpha * 0.75;
+          ctx.beginPath(); ctx.arc(Math.cos(pa) * pd, Math.sin(pa) * pd, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        if (isStormEvo && Math.floor(elapsed * 18) % 3 === 0) {
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.6; ctx.globalAlpha = visAlpha * 0.8;
+          ctx.beginPath(); ctx.moveTo(-rr*0.4, -rr*0.2); ctx.lineTo(0, rr*0.08); ctx.lineTo(rr*0.35, -rr*0.25); ctx.stroke();
+        }
       } else if (pr.shape === 'shuriken') {
         ctx.translate(pr.x, pr.y); ctx.rotate(elapsed * 20);
         ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = pr.color; ctx.lineWidth = 1.8;
@@ -4589,7 +4887,76 @@
       const b = beams[i];
       const alpha = Math.max(0, b.life / (b.maxLife || 1));
       ctx.save();
-      if (b.type === 'arc') {
+      if (b.type === 'sword_swing') {
+        const trailStart = Math.max(b.startAng, b.ang - (b.evo ? 1.55 : 1.05));
+        // Fading crescent motion trail behind the swinging blade
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, trailStart, b.ang);
+        ctx.arc(b.x, b.y, b.r * 0.32, b.ang, trailStart, true);
+        ctx.closePath();
+        ctx.globalAlpha = alpha * (b.evo ? 0.34 : 0.26);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = Math.max(3, (b.w || 14) * 0.28);
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r - 2, trailStart, b.ang);
+        ctx.stroke();
+
+        // Actual scaled sword sweeping along b.ang!
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.ang);
+        ctx.globalAlpha = Math.min(1, alpha * 1.45);
+        const len = b.r;
+        const bw = Math.max(10, b.w || 14);
+
+        // Pommel & Hilt
+        ctx.strokeStyle = b.evo ? '#f43f5e' : '#eab308';
+        ctx.lineWidth = Math.max(3, bw * 0.28);
+        ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(len * 0.18, 0); ctx.stroke();
+
+        // Crossguard
+        ctx.strokeStyle = b.evo ? '#fde047' : '#facc15';
+        ctx.lineWidth = Math.max(4, bw * 0.34);
+        ctx.beginPath();
+        ctx.moveTo(len * 0.18, -bw * 0.85);
+        ctx.lineTo(len * 0.18, bw * 0.85);
+        ctx.stroke();
+
+        // Tapered Sword Blade (scales cleanly with area!)
+        const bladeGrad = ctx.createLinearGradient(len * 0.18, 0, len, 0);
+        if (b.evo) {
+          bladeGrad.addColorStop(0, '#9f1239');
+          bladeGrad.addColorStop(0.55, '#f43f5e');
+          bladeGrad.addColorStop(1, '#ffffff');
+        } else {
+          bladeGrad.addColorStop(0, '#94a3b8');
+          bladeGrad.addColorStop(0.6, '#e0f2fe');
+          bladeGrad.addColorStop(1, '#ffffff');
+        }
+        ctx.fillStyle = bladeGrad;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(len * 0.18, -bw * 0.42);
+        ctx.lineTo(len * 0.84, -bw * 0.32);
+        ctx.lineTo(len, 0);
+        ctx.lineTo(len * 0.84, bw * 0.32);
+        ctx.lineTo(len * 0.18, bw * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing energy center fuller along the blade
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.8, bw * 0.16);
+        ctx.beginPath();
+        ctx.moveTo(len * 0.22, 0);
+        ctx.lineTo(len * 0.92, 0);
+        ctx.stroke();
+      } else if (b.type === 'arc') {
         // Full pie-slice hitbox: translucent solid same-color fill + gleaming double blade arc
         ctx.beginPath();
         ctx.moveTo(b.x, b.y);
