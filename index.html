@@ -263,8 +263,10 @@
     backdrop-filter: blur(9px);
     padding: 14px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
   }
+  .overlay * { touch-action: pan-y; }
   .overlay.active { display: flex; }
 
   /* Main Menu Screen */
@@ -697,7 +699,8 @@
   .codex-box {
     width: 100%;
     max-width: 680px;
-    max-height: 90vh;
+    max-height: 88vh;
+    max-height: 88dvh;
     background: rgba(15, 23, 42, 0.97);
     border: 1px solid rgba(148, 163, 184, 0.32);
     border-top: 4px solid #38bdf8;
@@ -706,6 +709,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    overflow: hidden;
     box-shadow: 0 24px 60px rgba(0,0,0,0.7);
   }
   .codex-tabs {
@@ -749,12 +753,20 @@
     color: #f3e8ff;
   }
   .codex-list {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    align-content: start;
     gap: 8px;
     padding-right: 4px;
+    padding-bottom: 12px;
   }
+  .codex-list *, .stats-drawer, .stats-drawer * { touch-action: pan-y; }
   .codex-card {
     background: rgba(30, 41, 59, 0.78);
     border: 1px solid rgba(148, 163, 184, 0.22);
