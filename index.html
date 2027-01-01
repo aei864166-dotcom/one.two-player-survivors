@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>듀오 서바이버즈 — 1인/2인 온라인 뱀서라이크</title>
 <meta name="theme-color" content="#0b0e17">
 <meta name="mobile-web-app-capable" content="yes">
@@ -54,7 +54,7 @@
   /* Top Shared HUD */
   #topHud {
     position: fixed;
-    top: 0;
+    top: env(safe-area-inset-top, 0px);
     left: 0;
     right: 0;
     z-index: 20;
@@ -135,8 +135,8 @@
   /* Single Player (My Character) Corner HUD - Top Left */
   #myHud {
     position: fixed;
-    top: 24px;
-    left: 10px;
+    top: calc(24px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
     z-index: 15;
     pointer-events: none;
     display: none;
@@ -155,8 +155,8 @@
     .pill-stat { font-size: 10.5px; }
     .hud-btn { padding: 3px 6px; font-size: 11px; }
     #myHud {
-      top: 62px;
-      left: 8px;
+      top: calc(62px + env(safe-area-inset-top, 0px));
+      left: calc(8px + env(safe-area-inset-left, 0px));
       max-width: calc(100vw - 122px);
     }
     .p-header { padding: 5px 8px; gap: 5px; }
@@ -257,15 +257,16 @@
     inset: 0;
     z-index: 40;
     display: none;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     background: rgba(7, 10, 19, 0.86);
     backdrop-filter: blur(9px);
-    padding: 14px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
   }
+  .overlay > * { margin: auto; flex-shrink: 0; }
   .overlay * { touch-action: pan-y; }
   .overlay.active { display: flex; }
 
