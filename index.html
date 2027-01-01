@@ -900,8 +900,68 @@
   .tag-shared { background: #c084fc; color: #2e1065; }
   .upg-desc { font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.35; }
   .upg-evo-hint { font-size: 10.5px; color: #fcd34d; margin-top: 3px; font-weight: 700; }
+  .lvl-reroll-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .lvl-reroll-btn {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(168, 85, 247, 0.28));
+    border: 1.5px solid rgba(192, 132, 252, 0.55);
+    color: #f3e8ff;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .lvl-reroll-btn:active { transform: scale(0.96); }
+  .lvl-reroll-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #94a3b8;
+    background: rgba(30, 41, 59, 0.6);
+  }
+  #spectateBar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 26;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(56, 189, 248, 0.6);
+    border-radius: 999px;
+    padding: 7px 14px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    max-width: calc(100vw - 24px);
+    pointer-events: auto;
+  }
+  #spectateBar.show { display: flex; }
+  .spectate-txt {
+    font-size: 12px;
+    font-weight: 800;
+    color: #bae6fd;
+    white-space: nowrap;
+  }
+  .spectate-btn {
+    background: rgba(56, 189, 248, 0.24);
+    border: 1px solid rgba(125, 211, 252, 0.65);
+    color: #f0f9ff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
   .lvl-waiting {
-    padding: 36px 14px;
+    padding: 26px 14px;
     text-align: center;
     color: #86efac;
     font-weight: 800;
@@ -1281,6 +1341,9 @@
       👥 동료가 업그레이드를 고르는 중입니다...
     </div>
     <div class="lvl-cards" id="myUpgradeCards"></div>
+    <div class="lvl-reroll-row" id="lvlRerollRow">
+      <button type="button" class="lvl-reroll-btn" id="btnLvlReroll">🎲 선택지 리롤 (남은 횟수: 2/2)</button>
+    </div>
     <div class="lvl-build-panel" id="lvlBuildPanel">
       <div class="lvl-build-head">
         <span>🎒 내 보유 장비·능력치 <span style="color:#94a3b8;font-weight:600;">(터치 시 효과 확인)</span></span>
@@ -1323,6 +1386,10 @@
   </div>
 </div>
 
+<div id="spectateBar">
+  <span class="spectate-txt" id="spectateText">👁️ 동료 관전 중</span>
+  <button type="button" class="spectate-btn" id="btnToggleSpectate">📍 내 위치 보기</button>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -1531,10 +1598,16 @@
   let camX = WORLD_W / 2;
   let camY = WORLD_H / 2;
 
-  // Level-up state
+  // Level-up & Network/Spectate state
   let levelUpTimer = 20.0;
+  let levelUpResumeTimer = 0;
   let levelUpChoices = [[], []];
   let levelUpPicked = [false, false];
+  let netSeq = 0;
+  let lastSnapSeq = 0;
+  let downedWaitTimer = 0;
+  let spectatingPartner = false;
+  let spectateManualOff = false;
 
   // Single-Screen Input (Floating Circular Joystick anywhere on screen + Keyboard)
   const keys = {};
@@ -1714,6 +1787,8 @@
         remoteInput.dy = msg.dy || 0;
       } else if (msg.type === 'pick') {
         pickUpgrade(1, msg.optIdx);
+      } else if (msg.type === 'reroll') {
+        doPlayerReroll(1);
       }
     } else if (playMode === 'DUO_GUEST') {
       if (msg.type === 'lobby') {
@@ -1742,8 +1817,18 @@
         levelUpPicked = msg.picked;
         levelUpTimer = msg.timer;
         renderLevelUpUI();
+      } else if (msg.type === 'reroll_res') {
+        if (players[1]) players[1].rerollsLeft = msg.rerollsLeft;
+        levelUpChoices[1] = msg.options;
+        playTone(740, 'triangle', 0.08, 0.06);
+        renderLevelUpUI();
+      } else if (msg.type === 'levelup_resume_cd') {
+        levelUpResumeTimer = msg.sec || 2.0;
+        renderLevelUpUI();
       } else if (msg.type === 'resume') {
+        levelUpResumeTimer = 0;
         document.getElementById('levelUpOverlay').classList.remove('active');
+        players.forEach(p => { if (!p.downed) p.invuln = Math.max(p.invuln, 1.2); });
         gameState = 'PLAYING';
       } else if (msg.type === 'toast') {
         showToast(msg.msg);
@@ -2219,6 +2304,7 @@
       magnet: s.magnet,
       crit: s.crit,
       critDmg: 1.85,
+      rerollsLeft: 2,
       amount: s.amount,
       pierce: 0,
       projSpeed: ch.id === 'ranger' ? 1.2 : 1.0,
@@ -2321,6 +2407,10 @@
     activeEvent = null;
     guestEnemyMap = new Map();
     farEnemyDots = [];
+    netSeq = 0; lastSnapSeq = 0;
+    levelUpResumeTimer = 0;
+    downedWaitTimer = 0; spectatingPartner = false; spectateManualOff = false;
+    document.getElementById('spectateBar').classList.remove('show');
     players = [createPlayer(0, hostCharIdx), createPlayer(1, guestCharIdx)];
     camX = players[1].x;
     camY = players[1].y;
@@ -2536,6 +2626,7 @@
 
     gameState = 'LEVELUP';
     levelUpTimer = 20.0;
+    levelUpResumeTimer = 0;
     levelUpPicked = playMode === 'SOLO' ? [false, true] : [false, false];
     if (playMode === 'SOLO') {
       levelUpChoices = [buildUpgradeOptions(players[0]), []];
@@ -2560,6 +2651,7 @@
   function openGuestLevelUp(msg) {
     sharedLevel = msg.level;
     levelUpTimer = msg.timer;
+    levelUpResumeTimer = 0;
     levelUpChoices[1] = msg.options;
     levelUpPicked = msg.picked;
     gameState = 'LEVELUP';
@@ -2764,8 +2856,26 @@
     renderLevelUpBuildPanel();
 
     const box = document.getElementById('myUpgradeCards');
+    const rerollRow = document.getElementById('lvlRerollRow');
+    const rerollBtn = document.getElementById('btnLvlReroll');
+    const meP = players[myPlayerIdx];
     box.innerHTML = '';
+
+    if (levelUpResumeTimer > 0) {
+      rerollRow.style.display = 'none';
+      const cdSec = Math.max(1, Math.ceil(levelUpResumeTimer));
+      box.innerHTML = `
+        <div class="lvl-waiting">
+          <div style="font-size:38px;color:#fde047;font-weight:900;" id="lvlResumeCdNum">${cdSec}</div>
+          <div style="color:#fde047;">⚡ 전투 재개 준비!</div>
+          <div style="font-size:12.5px;color:#cbd5e1;font-weight:600;">잠시 후 전투가 시작됩니다 (해제 시 무적 1.2초 부여)</div>
+        </div>
+      `;
+      return;
+    }
+
     if (levelUpPicked[myPlayerIdx]) {
+      rerollRow.style.display = 'none';
       box.innerHTML = `
         <div class="lvl-waiting">
           <div style="font-size:36px;">✅</div>
@@ -2775,6 +2885,11 @@
       `;
       return;
     }
+
+    const remRerolls = meP ? (meP.rerollsLeft ?? 0) : 0;
+    rerollRow.style.display = 'flex';
+    rerollBtn.textContent = remRerolls > 0 ? `🎲 선택지 리롤 (남은 횟수: ${remRerolls}/2)` : '🎲 리롤 모두 사용 (0/2)';
+    rerollBtn.disabled = remRerolls <= 0;
     const opts = levelUpChoices[myPlayerIdx] || [];
     opts.forEach((opt, idx) => {
       const btn = document.createElement('button');
@@ -2848,7 +2963,42 @@
     updateHUD();
 
     if (levelUpPicked[0] && levelUpPicked[1]) {
-      finishLevelUp();
+      startLevelUpResumeCountdown();
+    }
+  }
+
+  function startLevelUpResumeCountdown() {
+    if (levelUpResumeTimer > 0) return;
+    levelUpResumeTimer = 2.0;
+    if (playMode === 'DUO_HOST') {
+      sendNet({ type: 'levelup_resume_cd', sec: 2.0 });
+    }
+    renderLevelUpUI();
+  }
+
+  function doPlayerReroll(pIdx) {
+    if (gameState !== 'LEVELUP' || levelUpPicked[pIdx] || levelUpResumeTimer > 0) return;
+    const p = players[pIdx];
+    if (!p || (p.rerollsLeft || 0) <= 0) return;
+    p.rerollsLeft--;
+    const prevIds = new Set((levelUpChoices[pIdx] || []).filter(o => o.type !== 'evolve' && o.type !== 'fusion').map(o => o.id));
+    const partnerIdx = 1 - pIdx;
+    const partnerBlockedW = new Set();
+    const partnerBlockedP = new Set();
+    if (playMode === 'DUO_HOST' && players[partnerIdx]) {
+      (levelUpChoices[partnerIdx] || []).forEach(o => {
+        if (o.type === 'weapon' && !players[partnerIdx].weapons[o.id]) partnerBlockedW.add(o.id);
+        if (o.type === 'passive' && !players[partnerIdx].passives[o.id]) partnerBlockedP.add(o.id);
+      });
+    }
+    let fresh = buildUpgradeOptions(p, new Set([...partnerBlockedW, ...prevIds]), new Set([...partnerBlockedP, ...prevIds]));
+    if (fresh.length < 3) fresh = buildUpgradeOptions(p, partnerBlockedW, partnerBlockedP);
+    levelUpChoices[pIdx] = fresh;
+    if (pIdx === 1 && playMode === 'DUO_HOST') {
+      sendNet({ type: 'reroll_res', options: fresh, rerollsLeft: p.rerollsLeft });
+    } else {
+      playTone(740, 'triangle', 0.08, 0.06);
+      renderLevelUpUI();
     }
   }
 
@@ -2884,8 +3034,9 @@
   }
 
   function finishLevelUp() {
+    levelUpResumeTimer = 0;
     document.getElementById('levelUpOverlay').classList.remove('active');
-    players.forEach(p => { if (!p.downed) p.invuln = Math.max(p.invuln, 0.7); });
+    players.forEach(p => { if (!p.downed) p.invuln = Math.max(p.invuln, 1.2); });
     gameState = 'PLAYING';
     if (playMode === 'DUO_HOST') sendNet({ type: 'resume' });
     if (sharedXp >= sharedXpNeeded) triggerLevelUp();
@@ -2903,16 +3054,32 @@
     { minT: 330, hp: 420, spd: 62,  dmg: 32, r: 27, xp: 38, color: '#64748b', icon: 'golem' }
   ];
 
-  function spawnEnemy(isBoss = false) {
-    if (!isBoss && enemies.length >= 240) return;
+  function findSafeSpawnPos(minSafeDist = 520, extraDist = 140) {
     const alive = players.filter(p => !p.downed);
-    if (alive.length === 0) return;
-    const targetP = alive[Math.floor(Math.random() * alive.length)];
-    const ang = Math.random() * Math.PI * 2;
+    if (alive.length === 0) return null;
     const viewW = W / CAM_ZOOM, viewH = H / CAM_ZOOM;
-    const dist = Math.hypot(viewW / 2, viewH / 2) + 70 + Math.random() * 120;
-    const x = Math.max(40, Math.min(WORLD_W - 40, targetP.x + Math.cos(ang) * dist));
-    const y = Math.max(40, Math.min(WORLD_H - 40, targetP.y + Math.sin(ang) * dist));
+    const safeMin = Math.max(minSafeDist, Math.hypot(viewW / 2, viewH / 2) * 0.78);
+    const spawnR = Math.max(safeMin + 60, Math.hypot(viewW / 2, viewH / 2) + 70);
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const targetP = alive[Math.floor(Math.random() * alive.length)];
+      const ang = Math.random() * Math.PI * 2;
+      const dist = spawnR + Math.random() * extraDist;
+      const cx = Math.max(55, Math.min(WORLD_W - 55, targetP.x + Math.cos(ang) * dist));
+      const cy = Math.max(55, Math.min(WORLD_H - 55, targetP.y + Math.sin(ang) * dist));
+      let tooClose = false;
+      for (let i = 0; i < alive.length; i++) {
+        if (Math.hypot(cx - alive[i].x, cy - alive[i].y) < safeMin) { tooClose = true; break; }
+      }
+      if (!tooClose) return { x: cx, y: cy };
+    }
+    return null;
+  }
+
+  function spawnEnemy(isBoss = false) {
+    if (!isBoss && enemies.length >= 220) return;
+    const pos = findSafeSpawnPos(isBoss ? 560 : 500, 140);
+    if (!pos) return;
+    const x = pos.x, y = pos.y;
 
     const diff = DIFFICULTIES[selectedDiff] || DIFFICULTIES.easy;
     const timeScale = 1 + elapsed / 70;
@@ -2944,11 +3111,8 @@
 
   function spawnReaper() {
     reaperSpawned = true;
-    const alive = players.filter(p => !p.downed);
-    const targetP = alive[0] || players[0];
-    const ang = Math.random() * Math.PI * 2;
-    const x = Math.max(80, Math.min(WORLD_W - 80, targetP.x + Math.cos(ang) * 480));
-    const y = Math.max(80, Math.min(WORLD_H - 80, targetP.y + Math.sin(ang) * 480));
+    const pos = findSafeSpawnPos(560, 100) || { x: WORLD_W / 2, y: WORLD_H / 2 };
+    const x = pos.x, y = pos.y;
     const diff = DIFFICULTIES[selectedDiff] || DIFFICULTIES.easy;
     const rhp = Math.floor(220000 * diff.hpMult * (playMode === 'SOLO' ? 0.72 : 1.15));
     enemies.push({
@@ -3585,25 +3749,29 @@
 
   // ==================== NETWORK SNAPSHOT (HOST <-> GUEST, 60FPS SMOOTH) ====================
   function sendHostSnapshot() {
-    // Backpressure guard: skip frame if WebRTC buffer is congested
-    if (conn && conn.dataChannel && conn.dataChannel.bufferedAmount > 32768) return;
-    const gp = players[1] || players[0];
+    // Tight backpressure guard: never let WebRTC SCTP queue build up and cause buffering/teleporting!
+    if (conn && conn.dataChannel && conn.dataChannel.bufferedAmount > 16384) return;
+    netSeq++;
+    const gp = (players[1] && players[1].downed && players[0] && !players[0].downed) ? players[0] : (players[1] || players[0]);
     const gx = gp.x, gy = gp.y;
-    const nearDist = 1350;
+    const nearDist = 1120;
+    const includeFar = (netSeq % 3 === 0);
 
     const nearEs = [];
     const farEs = [];
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
       if (Math.abs(e.x - gx) <= nearDist && Math.abs(e.y - gy) <= nearDist) {
-        nearEs.push([e.id, Math.round(e.x), Math.round(e.y), e.r, e.color, e.icon, e.isBoss ? 1 : 0, e.hp, e.maxHp, e.hitFlash > 0 ? 1 : 0, e.slowTimer > 0 ? 1 : 0]);
-      } else {
+        if (nearEs.length < 115 || e.isBoss) {
+          nearEs.push([e.id, Math.round(e.x), Math.round(e.y), e.r, e.color, e.icon, e.isBoss ? 1 : 0, Math.round(e.hp), Math.round(e.maxHp), e.hitFlash > 0 ? 1 : 0, e.slowTimer > 0 ? 1 : 0]);
+        }
+      } else if (includeFar && farEs.length < 90) {
         farEs.push([Math.round(e.x), Math.round(e.y), e.isBoss ? 1 : 0]);
       }
     }
 
     const nearPr = [];
-    for (let i = 0; i < projectiles.length; i++) {
+    for (let i = 0; i < projectiles.length && nearPr.length < 90; i++) {
       const p = projectiles[i];
       if (Math.abs(p.x - gx) <= nearDist && Math.abs(p.y - gy) <= nearDist) {
         nearPr.push([Math.round(p.x), Math.round(p.y), Math.round(p.vx), Math.round(p.vy), Math.round(p.r), p.color, p.shape || 'dot', p.maxLife ? Number((p.life / p.maxLife).toFixed(2)) : 1]);
@@ -3611,7 +3779,7 @@
     }
 
     const nearGm = [];
-    for (let i = 0; i < gems.length; i++) {
+    for (let i = 0; i < gems.length && nearGm.length < 75; i++) {
       const g = gems[i];
       if (Math.abs(g.x - gx) <= nearDist && Math.abs(g.y - gy) <= nearDist) {
         nearGm.push([Math.round(g.x), Math.round(g.y), g.color, g.r || 5]);
@@ -3619,7 +3787,7 @@
     }
 
     const snap = {
-      type: 'state',
+      type: 'state', seq: netSeq, hasFar: includeFar ? 1 : 0,
       el: elapsed, tk: totalKills, lv: sharedLevel, xp: sharedXp, xpn: sharedXpNeeded, xm: getTeamXpMultiplier(),
       ps: players.map(p => ({
         x: Math.round(p.x), y: Math.round(p.y), sp: Math.round(p.speed), hp: Math.round(p.hp), mhp: p.maxHp,
@@ -3638,25 +3806,26 @@
       fe: farEs,
       pr: nearPr,
       zn: zones.map(z => [Math.round(z.x), Math.round(z.y), Math.round(z.r), z.color, z.type, Number(z.life.toFixed(2)), z.armed > 0 ? 1 : 0]),
-      bm: beams.map(b => [b.type, Math.round(b.x || b.x1), Math.round(b.y || b.y1), Math.round(b.x2 || b.r || 0), Math.round(b.y2 || 0), Number((b.ang || 0).toFixed(2)), Number((b.spread || 0).toFixed(2)), b.w || 4, b.color, Number((b.life / b.maxLife).toFixed(2)), b.evo ? 1 : 0]),
+      bm: beams.slice(-42).map(b => [b.type, Math.round(b.x || b.x1), Math.round(b.y || b.y1), Math.round(b.x2 || b.r || 0), Math.round(b.y2 || 0), Number((b.ang || 0).toFixed(2)), Number((b.spread || 0).toFixed(2)), b.w || 4, b.color, Number((b.life / b.maxLife).toFixed(2)), b.evo ? 1 : 0]),
       gm: nearGm,
       pk: pickups.map(k => [Math.round(k.x), Math.round(k.y), k.type]),
       cp: capturePoint ? [Math.round(capturePoint.x), Math.round(capturePoint.y), capturePoint.r, Number(capturePoint.prog.toFixed(3)), capturePoint.capturing ? 1 : 0] : null,
       ev: activeEvent ? [activeEvent.label, activeEvent.color, Math.ceil(activeEvent.life)] : null,
-      ft: floatTexts.slice(-24).map(f => [Math.round(f.x), Math.round(f.y), f.text, f.color, f.size, Number(f.life.toFixed(2))])
+      ft: floatTexts.slice(-14).map(f => [Math.round(f.x), Math.round(f.y), f.text, f.color, f.size, Number(f.life.toFixed(2))])
     };
     sendNet(snap);
   }
 
   function applyGuestSnapshot(s) {
+    if (s.seq && s.seq <= lastSnapSeq) return;
+    if (s.seq) lastSnapSeq = s.seq;
     elapsed = s.el; totalKills = s.tk; sharedLevel = s.lv; sharedXp = s.xp; sharedXpNeeded = s.xpn; syncedXpMult = s.xm;
     s.ps.forEach((sp, i) => {
       const p = players[i];
       if (!p) return;
       p.tx = sp.x; p.ty = sp.y;
       if (p.speed !== sp.sp && sp.sp) p.speed = sp.sp;
-      // Snap only on first sync or large desync
-      if (p._syncedOnce === undefined || Math.hypot(sp.x - p.x, sp.y - p.y) > 180) {
+      if (p._syncedOnce === undefined || Math.hypot(sp.x - p.x, sp.y - p.y) > 290) {
         p.x = sp.x; p.y = sp.y; p._syncedOnce = true;
       }
       p.hp = sp.hp; p.maxHp = sp.mhp; p.downed = sp.dn; p.reviveProg = sp.rv;
@@ -3691,7 +3860,7 @@
     }
     guestEnemyMap = nextMap;
     enemies = nextList;
-    farEnemyDots = s.fe || [];
+    if (s.hasFar !== 0) farEnemyDots = s.fe || [];
 
     projectiles = s.pr.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], r: a[4], color: a[5], shape: a[6], life: a[7] ?? 1, maxLife: 1 }));
     zones = s.zn.map(a => ({ x: a[0], y: a[1], r: a[2], color: a[3], type: a[4], life: a[5], armed: a[6] }));
@@ -3704,6 +3873,50 @@
   }
 
   // ==================== UPDATE LOOP ====================
+  function updateSpectatorState(dt, me, partner) {
+    const bar = document.getElementById('spectateBar');
+    if (!me || !partner || !me.downed || partner.downed || gameState !== 'PLAYING') {
+      downedWaitTimer = 0;
+      spectatingPartner = false;
+      spectateManualOff = false;
+      if (bar.classList.contains('show')) bar.classList.remove('show');
+      return me || partner;
+    }
+    const dist = Math.hypot(partner.x - me.x, partner.y - me.y);
+    if (dist <= 350 || me.reviveProg > 0) {
+      spectatingPartner = false;
+      if (bar.classList.contains('show')) bar.classList.remove('show');
+      return me;
+    }
+    downedWaitTimer += dt;
+    if (downedWaitTimer >= 1.6) {
+      spectatingPartner = !spectateManualOff;
+      bar.classList.add('show');
+      const txt = document.getElementById('spectateText');
+      const btn = document.getElementById('btnToggleSpectate');
+      const distM = Math.max(1, Math.round(dist / 10));
+      txt.textContent = spectatingPartner
+        ? `👁️ ${partner.char.icon} ${partner.char.name} 관전 중 · 거리 ${distM}m`
+        : `👻 부활 대기 중 · 동료 거리 ${distM}m`;
+      btn.textContent = spectatingPartner ? '📍 내 위치 보기' : '👁️ 동료 관전하기';
+    }
+    return spectatingPartner ? partner : me;
+  }
+
+  document.getElementById('btnLvlReroll').addEventListener('click', () => {
+    if (gameState !== 'LEVELUP' || levelUpPicked[myPlayerIdx] || levelUpResumeTimer > 0) return;
+    if (playMode === 'DUO_GUEST') {
+      if (players[1] && (players[1].rerollsLeft || 0) > 0) sendNet({ type: 'reroll' });
+    } else {
+      doPlayerReroll(0);
+    }
+  });
+
+  document.getElementById('btnToggleSpectate').addEventListener('click', () => {
+    spectateManualOff = !spectateManualOff;
+    spectatingPartner = !spectateManualOff;
+  });
+
   function update(dt) {
     // Guest: 60fps local prediction + smooth interpolation of all entities between snapshots!
     if (playMode === 'DUO_GUEST') {
@@ -3712,7 +3925,7 @@
         const v = getMyInputVector();
         netInputTimer -= dt;
         if (netInputTimer <= 0) {
-          netInputTimer = 0.033;
+          netInputTimer = 0.05;
           sendNet({ type: 'input', dx: v.dx, dy: v.dy });
         }
 
@@ -3730,10 +3943,11 @@
           me.orbitAngle += dt * 3.0;
 
           const vw = W / CAM_ZOOM, vh = H / CAM_ZOOM;
-          const tcx = Math.max(vw/2, Math.min(WORLD_W - vw/2, me.x));
-          const tcy = Math.max(vh/2, Math.min(WORLD_H - vh/2, me.y));
-          camX += (tcx - camX) * Math.min(1, dt * 14);
-          camY += (tcy - camY) * Math.min(1, dt * 14);
+          const camTarget = updateSpectatorState(dt, me, players[0]);
+          const tcx = Math.max(vw/2, Math.min(WORLD_W - vw/2, camTarget.x));
+          const tcy = Math.max(vh/2, Math.min(WORLD_H - vh/2, camTarget.y));
+          camX += (tcx - camX) * Math.min(1, dt * 12);
+          camY += (tcy - camY) * Math.min(1, dt * 12);
         }
 
         // 2. Smoothly interpolate partner (Host) at 60fps
@@ -3773,17 +3987,30 @@
         hudTimer -= dt;
         if (hudTimer <= 0) { hudTimer = 0.1; updateHUD(); }
       } else if (gameState === 'LEVELUP') {
-        levelUpTimer = Math.max(0, levelUpTimer - dt);
-        const sec = Math.max(0, Math.ceil(levelUpTimer));
-        const pill = document.getElementById('lvlTimerPill');
-        pill.textContent = `⏱ ${sec}초`;
-        pill.classList.toggle('urgent', sec <= 5);
+        if (levelUpResumeTimer > 0) {
+          levelUpResumeTimer = Math.max(0, levelUpResumeTimer - dt);
+          const cdEl = document.getElementById('lvlResumeCdNum');
+          if (cdEl) cdEl.textContent = Math.max(1, Math.ceil(levelUpResumeTimer));
+        } else {
+          levelUpTimer = Math.max(0, levelUpTimer - dt);
+          const sec = Math.max(0, Math.ceil(levelUpTimer));
+          const pill = document.getElementById('lvlTimerPill');
+          pill.textContent = `⏱ ${sec}초`;
+          pill.classList.toggle('urgent', sec <= 5);
+        }
       }
       return;
     }
 
     // Authoritative (SOLO or DUO_HOST)
     if (gameState === 'LEVELUP') {
+      if (levelUpResumeTimer > 0) {
+        levelUpResumeTimer -= dt;
+        const cdEl = document.getElementById('lvlResumeCdNum');
+        if (cdEl) cdEl.textContent = Math.max(1, Math.ceil(levelUpResumeTimer));
+        if (levelUpResumeTimer <= 0) finishLevelUp();
+        return;
+      }
       if (playMode === 'DUO_HOST') {
         levelUpTimer -= dt;
         const sec = Math.max(0, Math.ceil(levelUpTimer));
@@ -3793,7 +4020,7 @@
         if (levelUpTimer <= 0) {
           if (!levelUpPicked[0]) pickUpgrade(0, 0);
           if (!levelUpPicked[1]) pickUpgrade(1, 0);
-          if (gameState === 'LEVELUP') finishLevelUp();
+          if (gameState === 'LEVELUP' && levelUpResumeTimer <= 0) startLevelUpResumeCountdown();
         }
       }
       return;
@@ -3937,8 +4164,9 @@
     // Update camera for my character (Host or Solo)
     const me = players[0];
     const vw = W / CAM_ZOOM, vh = H / CAM_ZOOM;
-    const tcx = Math.max(vw/2, Math.min(WORLD_W - vw/2, me.x));
-    const tcy = Math.max(vh/2, Math.min(WORLD_H - vh/2, me.y));
+    const camTarget = (playMode === 'DUO_HOST' && players[1]) ? updateSpectatorState(dt, me, players[1]) : me;
+    const tcx = Math.max(vw/2, Math.min(WORLD_W - vw/2, camTarget.x));
+    const tcy = Math.max(vh/2, Math.min(WORLD_H - vh/2, camTarget.y));
     camX += (tcx - camX) * Math.min(1, dt * 12);
     camY += (tcy - camY) * Math.min(1, dt * 12);
 
@@ -4231,7 +4459,7 @@
 
     if (playMode === 'DUO_HOST') {
       netSyncTimer -= dt;
-      if (netSyncTimer <= 0) { netSyncTimer = 0.033; sendHostSnapshot(); }
+      if (netSyncTimer <= 0) { netSyncTimer = 0.06; sendHostSnapshot(); }
     }
     hudTimer -= dt;
     if (hudTimer <= 0) { hudTimer = 0.1; updateHUD(); }
