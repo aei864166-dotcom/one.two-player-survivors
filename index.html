@@ -934,7 +934,7 @@
     align-items: center;
     gap: 10px;
     background: rgba(15, 23, 42, 0.9);
-    border: 1.5px solid rgba(56, 189, 248, 0.6);
+    border: 1.5px solid rgba(250, 204, 21, 0.55);
     border-radius: 999px;
     padding: 7px 14px;
     box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
@@ -943,11 +943,17 @@
     pointer-events: auto;
   }
   #spectateBar.show { display: flex; }
+  @keyframes spectateBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
   .spectate-txt {
-    font-size: 12px;
-    font-weight: 800;
-    color: #bae6fd;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
     white-space: nowrap;
+    animation: spectateBlink 2.1s ease-in-out infinite;
   }
   .spectate-btn {
     background: rgba(56, 189, 248, 0.24);
@@ -1608,6 +1614,7 @@
   let downedWaitTimer = 0;
   let spectatingPartner = false;
   let spectateManualOff = false;
+  let rerollPending = false;
 
   // Single-Screen Input (Floating Circular Joystick anywhere on screen + Keyboard)
   const keys = {};
@@ -1786,7 +1793,22 @@
         remoteInput.dx = msg.dx || 0;
         remoteInput.dy = msg.dy || 0;
       } else if (msg.type === 'pick') {
-        pickUpgrade(1, msg.optIdx);
+        if (gameState !== 'LEVELUP' || levelUpPicked[1]) return;
+        if (msg.level !== undefined && msg.level !== sharedLevel) return;
+        const opts = levelUpChoices[1] || [];
+        let resolvedIdx = msg.optIdx;
+        if (msg.optId !== undefined) {
+          const atIdx = opts[resolvedIdx];
+          if (!atIdx || atIdx.id !== msg.optId || atIdx.type !== msg.optType) {
+            resolvedIdx = opts.findIndex(o => o.id === msg.optId && o.type === msg.optType);
+            if (resolvedIdx === -1) {
+              // Choices changed (e.g. reroll race): re-sync Guest instead of picking wrong item!
+              sendNet({ type: 'reroll_res', options: opts, rerollsLeft: players[1] ? players[1].rerollsLeft : 0 });
+              return;
+            }
+          }
+        }
+        pickUpgrade(1, resolvedIdx);
       } else if (msg.type === 'reroll') {
         doPlayerReroll(1);
       }
@@ -1818,6 +1840,8 @@
         levelUpTimer = msg.timer;
         renderLevelUpUI();
       } else if (msg.type === 'reroll_res') {
+        rerollPending = false;
+        levelUpPicked[1] = false;
         if (players[1]) players[1].rerollsLeft = msg.rerollsLeft;
         levelUpChoices[1] = msg.options;
         playTone(740, 'triangle', 0.08, 0.06);
@@ -2640,7 +2664,7 @@
     joy.active = false;
 
     if (playMode === 'DUO_HOST') {
-      sendNet({ type: 'levelup', level: sharedLevel, timer: levelUpTimer, options: levelUpChoices[1], picked: levelUpPicked });
+      sendNet({ type: 'levelup', level: sharedLevel, timer: levelUpTimer, options: levelUpChoices[1], picked: levelUpPicked, rerollsLeft: players[1] ? players[1].rerollsLeft : 0 });
     }
 
     renderLevelUpUI();
@@ -2652,6 +2676,8 @@
     sharedLevel = msg.level;
     levelUpTimer = msg.timer;
     levelUpResumeTimer = 0;
+    rerollPending = false;
+    if (players[1] && msg.rerollsLeft !== undefined) players[1].rerollsLeft = msg.rerollsLeft;
     levelUpChoices[1] = msg.options;
     levelUpPicked = msg.picked;
     gameState = 'LEVELUP';
@@ -2911,11 +2937,13 @@
   }
 
   function onMyUpgradeClick(optIdx) {
-    if (gameState !== 'LEVELUP' || levelUpPicked[myPlayerIdx]) return;
+    if (gameState !== 'LEVELUP' || levelUpPicked[myPlayerIdx] || levelUpResumeTimer > 0 || rerollPending) return;
+    const chosen = (levelUpChoices[myPlayerIdx] || [])[optIdx];
+    if (!chosen) return;
     if (playMode === 'DUO_GUEST') {
       levelUpPicked[1] = true;
       playTone(620, 'triangle', 0.09, 0.07);
-      sendNet({ type: 'pick', optIdx });
+      sendNet({ type: 'pick', optIdx, level: sharedLevel, optId: chosen.id, optType: chosen.type });
       renderLevelUpUI();
     } else {
       pickUpgrade(0, optIdx);
@@ -3752,23 +3780,33 @@
     // Tight backpressure guard: never let WebRTC SCTP queue build up and cause buffering/teleporting!
     if (conn && conn.dataChannel && conn.dataChannel.bufferedAmount > 16384) return;
     netSeq++;
-    const gp = (players[1] && players[1].downed && players[0] && !players[0].downed) ? players[0] : (players[1] || players[0]);
+    const p1 = players[0], p2 = players[1];
+    const p2SpectatingP1 = p2 && p2.downed && p1 && !p1.downed && Math.hypot(p1.x - p2.x, p1.y - p2.y) > 350 && p2.reviveProg <= 0;
+    const gp = p2SpectatingP1 ? p1 : (p2 || p1);
     const gx = gp.x, gy = gp.y;
-    const nearDist = 1120;
+    const nearDist = 1180;
     const includeFar = (netSeq % 3 === 0);
 
-    const nearEs = [];
+    // Collect candidates near Guest's actual view center, prioritizing closest & bosses so newly spawned enemies are ALWAYS visible!
+    const nearCandidates = [];
     const farEs = [];
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
-      if (Math.abs(e.x - gx) <= nearDist && Math.abs(e.y - gy) <= nearDist) {
-        if (nearEs.length < 115 || e.isBoss) {
-          nearEs.push([e.id, Math.round(e.x), Math.round(e.y), e.r, e.color, e.icon, e.isBoss ? 1 : 0, Math.round(e.hp), Math.round(e.maxHp), e.hitFlash > 0 ? 1 : 0, e.slowTimer > 0 ? 1 : 0]);
-        }
+      const dx = e.x - gx, dy = e.y - gy;
+      if (Math.abs(dx) <= nearDist && Math.abs(dy) <= nearDist) {
+        nearCandidates.push({ e, d2: e.isBoss ? -1 : (dx * dx + dy * dy) });
       } else if (includeFar && farEs.length < 90) {
         farEs.push([Math.round(e.x), Math.round(e.y), e.isBoss ? 1 : 0]);
       }
     }
+    if (nearCandidates.length > 145) {
+      nearCandidates.sort((a, b) => a.d2 - b.d2);
+      nearCandidates.length = 145;
+    }
+    const nearEs = nearCandidates.map(({ e }) => [
+      e.id, Math.round(e.x), Math.round(e.y), e.r, e.color, e.icon,
+      e.isBoss ? 1 : 0, Math.round(e.hp), Math.round(e.maxHp), e.hitFlash > 0 ? 1 : 0, e.slowTimer > 0 ? 1 : 0
+    ]);
 
     const nearPr = [];
     for (let i = 0; i < projectiles.length && nearPr.length < 90; i++) {
@@ -3896,17 +3934,20 @@
       const btn = document.getElementById('btnToggleSpectate');
       const distM = Math.max(1, Math.round(dist / 10));
       txt.textContent = spectatingPartner
-        ? `👁️ ${partner.char.icon} ${partner.char.name} 관전 중 · 거리 ${distM}m`
-        : `👻 부활 대기 중 · 동료 거리 ${distM}m`;
+        ? `👁️ 동료 관전중... (${partner.char.name} · ${distM}m)`
+        : `👻 부활 대기중... (동료 거리 ${distM}m)`;
       btn.textContent = spectatingPartner ? '📍 내 위치 보기' : '👁️ 동료 관전하기';
     }
     return spectatingPartner ? partner : me;
   }
 
   document.getElementById('btnLvlReroll').addEventListener('click', () => {
-    if (gameState !== 'LEVELUP' || levelUpPicked[myPlayerIdx] || levelUpResumeTimer > 0) return;
+    if (gameState !== 'LEVELUP' || levelUpPicked[myPlayerIdx] || levelUpResumeTimer > 0 || rerollPending) return;
     if (playMode === 'DUO_GUEST') {
-      if (players[1] && (players[1].rerollsLeft || 0) > 0) sendNet({ type: 'reroll' });
+      if (players[1] && (players[1].rerollsLeft || 0) > 0) {
+        rerollPending = true;
+        sendNet({ type: 'reroll' });
+      }
     } else {
       doPlayerReroll(0);
     }
