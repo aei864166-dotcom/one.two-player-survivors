@@ -889,6 +889,12 @@
   .tag-new { background: #22c55e; color: #052e16; }
   .tag-lv { background: #3b82f6; color: #fff; }
   .tag-evo { background: #fbbf24; color: #451a03; }
+  .tag-fusion { background: linear-gradient(90deg, #38bdf8, #facc15); color: #0f172a; font-weight: 900; }
+  .upgrade-card.fusion-card {
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.72), rgba(113, 63, 18, 0.55));
+    border: 2px solid #facc15;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.45), inset 0 0 14px rgba(250, 204, 21, 0.25);
+  }
   .tag-passive { background: #0ea5e9; color: #fff; }
   .tag-shared { background: #c084fc; color: #2e1065; }
   .upg-desc { font-size: 12px; color: #cbd5e1; margin-top: 3px; line-height: 1.35; }
@@ -1419,7 +1425,7 @@
     fireball:    { id: 'fireball',    name: '화염구',        evoName: '지옥불 유성',     icon: '🔥',  evoIcon: '☄️', color: '#fb923c', evoColor: '#ef4444', pair: 'area',      desc: '적중 시 폭발하는 강렬한 화염구', evoDesc: '초대형 연쇄 폭발 화구 투척' },
     knives:      { id: 'knives',      name: '투척 단검',     evoName: '천 개의 비수',    icon: '🗡️',  evoIcon: '💠', color: '#cbd5e1', evoColor: '#22d3ee', pair: 'haste',     desc: '가장 가까운 적에게 고속 단검 자동 연사', evoDesc: '부채꼴 초고속 관통 비수 폭풍' },
     orbit:       { id: 'orbit',       name: '수호의 방패',   evoName: '불멸의 성벽',     icon: '🛡️',  evoIcon: '☀️', color: '#60a5fa', evoColor: '#fbbf24', pair: 'armor',     desc: '주위를 회전하며 적을 밀쳐내는 방패', evoDesc: '초고속 이중 궤도 황금 방패' },
-    cyclone:     { id: 'cyclone',     name: '회오리 바람',   evoName: '태풍의 눈',       icon: '🌪️',  evoIcon: '🌀', color: '#94a3b8', evoColor: '#cbd5e1', pair: 'speed',     desc: '주변에 회색 토네이도가 형성되어 회전하다 자연스럽게 흩어지며 타격', evoDesc: '거대 폭풍 토네이도 군단이 적을 끌어당기며 휩쓴 뒤 폭발 분산' },
+    cyclone:     { id: 'cyclone',     name: '회오리 바람',   evoName: '태풍의 눈',       icon: '🌪️',  evoIcon: '🌀', color: '#94a3b8', evoColor: '#cbd5e1', pair: 'speed',     desc: '캐릭터 중심으로 태풍의 눈 소용돌이가 회전하며 주변 적을 타격', evoDesc: '거대한 태풍의 눈과 휘몰아치는 파편 먼지가 광역 타격' },
     lightning:   { id: 'lightning',   name: '연쇄 번개',     evoName: '뇌신의 심판',     icon: '⚡',  evoIcon: '🌩️', color: '#fde047', evoColor: '#38bdf8', pair: 'xpBoost',   desc: '적들 사이를 튕기며 타격하는 연쇄 낙뢰', evoDesc: '다중 초전도 연쇄 번개 폭격' },
     aura:        { id: 'aura',        name: '신성한 성역',   evoName: '천상의 영역',     icon: '✨',  evoIcon: '🌟', color: '#fef08a', evoColor: '#f59e0b', pair: 'regen',     desc: '주변 적에게 지속 피해와 둔화 부여', evoDesc: '초광역 황금 성역 + 강력한 둔화' },
     boomerang:   { id: 'boomerang',   name: '부메랑 낫',     evoName: '사신의 대낫',     icon: '🪃',  evoIcon: '💀', color: '#c084fc', evoColor: '#f472b6', pair: 'crit',      desc: '날아갔다가 돌아오는 관통 회전 낫', evoDesc: '거대 쌍낫 폭풍이 모든 적을 베어냄' },
@@ -1427,7 +1433,7 @@
     venom:       { id: 'venom',       name: '독성 플라스크', evoName: '역병의 늪',       icon: '🧪',  evoIcon: '☠️', color: '#84cc16', evoColor: '#4ade80', pair: 'duration',  desc: '바닥에 지속 피해 독 장판을 생성', evoDesc: '광범위 맹독 부식 지대 연속 투척' },
     laser:       { id: 'laser',       name: '프리즘 레이저', evoName: '오메가 프리즘',   icon: '🔦',  evoIcon: '🌈', color: '#f472b6', evoColor: '#ec4899', pair: 'critDmg',   desc: '직선상의 모든 적을 태우는 고출력 광선', evoDesc: '4방향 교차 초고출력 오메가 광선' },
     meteor:      { id: 'meteor',      name: '운석 낙하',     evoName: '아마겟돈',        icon: '🪨',  evoIcon: '💥', color: '#f97316', evoColor: '#dc2626', pair: 'might',     desc: '무작위 적 위치에 거대 운석 폭격', evoDesc: '화면 전체를 강타하는 초신성 운석우' },
-    whip:        { id: 'whip',        name: '화염 채찍',     evoName: '지옥의 사슬',     icon: '〰️',  evoIcon: '⛓️', color: '#fb7185', evoColor: '#f59e0b', pair: 'maxHp',     desc: '가장 가까운 적을 향해 길게 후려치는 불꽃 채찍', evoDesc: '초광역 치명타 사슬 + 적중 회복' },
+    whip:        { id: 'whip',        name: '화염 채찍',     evoName: '지옥의 사슬',     icon: '〰️',  evoIcon: '⛓️', color: '#fb7185', evoColor: '#f59e0b', pair: 'maxHp',     desc: 'S자로 화염 채찍을 후려치며 끝단에 소닉붐 충격파 발생', evoDesc: '양방향 지옥불 사슬 채찍 + 초대형 화염 소닉붐 및 흡혈' },
     mine:        { id: 'mine',        name: '마력 지뢰',     evoName: '플라즈마 지뢰',   icon: '💣',  evoIcon: '☢️', color: '#facc15', evoColor: '#a855f7', pair: 'magnet',    desc: '이동 경로에 적이 밟으면 터지는 지뢰 설치', evoDesc: '광역 연쇄 폭발 플라즈마 지뢰' },
     phantom:     { id: 'phantom',     name: '유령 검',       evoName: '검의 군단',       icon: '👻',  evoIcon: '⚔️', color: '#93c5fd', evoColor: '#fde047', pair: 'amount',    desc: '주변 적을 향해 자동 돌진하는 영혼검', evoDesc: '수많은 황금 영혼검이 적을 추적 섬멸' },
     gravity:     { id: 'gravity',     name: '중력장',        evoName: '특이점 붕괴',     icon: '⚫',  evoIcon: '🌌', color: '#818cf8', evoColor: '#6366f1', pair: 'magnet',    desc: '적을 중심으로 끌어당기며 짓누르는 블랙홀', evoDesc: '초거대 블랙홀 흡인 후 소멸 폭발' },
@@ -1439,14 +1445,16 @@
     railgun:     { id: 'railgun',     name: '전자 레일건',   evoName: '하이퍼 캐논',     icon: '🔫',  evoIcon: '⚡', color: '#06b6d4', evoColor: '#67e8f9', pair: 'pierce',    desc: '일직선의 모든 적을 초고속으로 꿰뚫는 전자기 포격', evoDesc: '이중 초광폭 하이퍼 캐논으로 전방 초토화' },
     sawblade:    { id: 'sawblade',    name: '회전 톱날',     evoName: '절단 폭풍',       icon: '⚙️',  evoIcon: '🔴', color: '#f97316', evoColor: '#ef4444', pair: 'critDmg',   desc: '적 무리를 갈아버리며 천천히 전진하는 거대 톱날', evoDesc: '치명타 폭발 거대 진홍 톱날 폭풍 발사' },
     reaperblade: { id: 'reaperblade', name: '암흑 처형검',   evoName: '심연의 단두대',   icon: '🌙',  evoIcon: '💀', color: '#a855f7', evoColor: '#d946ef', pair: 'execute',   desc: '보스와 빈사 적에게 특효인 암흑 검기 파동 발사', evoDesc: '거대 쌍월 단두대 파동으로 보스 급살' },
-    shadowdash:  { id: 'shadowdash',  name: '그림자 분신',   evoName: '환영 암살진',     icon: '🥷',  evoIcon: '🌑', color: '#6366f1', evoColor: '#c084fc', pair: 'dodge',     desc: '주변 적을 순식간에 가로지르는 분신 참격', evoDesc: '다수의 그림자 분신이 사방의 적을 동시 섬멸' },
+    shadowdash:  { id: 'shadowdash',  name: '그림자 분신',   evoName: '환영 암살진',     icon: '🥷',  evoIcon: '🌑', color: '#6366f1', evoColor: '#c084fc', pair: 'dodge',     desc: '검은 잔상 구체가 순식간에 적을 긋고 사라지는 암살 참격', evoDesc: '다수의 검은 환영 잔상이 사방의 적을 초고속 연쇄 암살' },
     frostnova:   { id: 'frostnova',   name: '서리 폭발',     evoName: '절대 빙하기',     icon: '🧊',  evoIcon: '❄️', color: '#38bdf8', evoColor: '#bae6fd', pair: 'knockback', desc: '주변 적을 얼리고 강하게 밀쳐내는 냉기 파동', evoDesc: '초광역 이중 빙결 폭풍으로 적 완전 봉쇄' },
     holyspear:   { id: 'holyspear',   name: '성광의 창',     evoName: '천벌의 심판창',   icon: '🔱',  evoIcon: '☀️', color: '#fde047', evoColor: '#fef08a', pair: 'regen',     desc: '적 머리 위에 빛의 기둥을 내리꽂고 체력 소량 회복', evoDesc: '광범위 황금 천벌 기둥 연속 낙하 + 치유' },
     thornburst:  { id: 'thornburst',  name: '가시 폭발',     evoName: '철벽 가시 지옥',  icon: '🌵',  evoIcon: '🌿', color: '#22c55e', evoColor: '#4ade80', pair: 'thorns',    desc: '사방 360°로 날카로운 강철 가시를 방사 발사', evoDesc: '이중 360° 관통 철갑 가시 폭풍 난사' },
     quake:       { id: 'quake',       name: '대지 강타',     evoName: '지각 대붕괴',     icon: '🌋',  evoIcon: '🔥', color: '#d97706', evoColor: '#f59e0b', pair: 'armor',     desc: '땅을 내려쳐 강력한 지진 충격파와 넉백 발생', evoDesc: '3연속 초거대 지각 붕괴 충격파 발생' },
-    flamering:   { id: 'flamering',   name: '화염 고리',     evoName: '태양의 고리',     icon: '⭕',  evoIcon: '☀️', color: '#fb923c', evoColor: '#f97316', pair: 'duration',  desc: '주변에 불타는 화염 고리를 펼쳐 지속 화상 피해', evoDesc: '거대 태양 코로나 장판이 주변 모든 적을 소각' }
+    flamering:   { id: 'flamering',   name: '화염 고리',     evoName: '태양의 고리',     icon: '⭕',  evoIcon: '☀️', color: '#fb923c', evoColor: '#f97316', pair: 'duration',  desc: '주변에 불타는 화염 고리를 펼쳐 지속 화상 피해', evoDesc: '거대 태양 코로나 장판이 주변 모든 적을 소각' },
+    // 히든 융합 진화 무기 (일반 도감·드랍 비노출)
+    stormfusion: { id: 'stormfusion', name: '뇌우의 지배자', evoName: '뇌우의 지배자',   icon: '⛈️',  evoIcon: '⛈️', color: '#38bdf8', evoColor: '#facc15', pair: null, hidden: true, desc: '먹구름 태풍의 눈과 연쇄 벼락이 융합된 궁극의 폭풍', evoDesc: '푸른·노란 먹구름 폭풍이 주변을 휩쓸며 사방에 벼락을 내리꽂음' }
   };
-  const WEAPON_IDS = Object.keys(WEAPONS);
+  const WEAPON_IDS = Object.keys(WEAPONS).filter(id => !WEAPONS[id].hidden);
   const PASSIVE_IDS = Object.keys(PASSIVES);
 
   const CHARACTERS = [
@@ -2407,8 +2415,21 @@
     const favW = p.char.favWeapons || [];
     const favP = p.char.favPassives || [];
 
+    // Hidden Fusion Evolution check: ★태풍의 눈 (cyclone evo) + ★뇌신의 심판 (lightning evo)
+    if (p.weapons.cyclone && p.weapons.cyclone.evo && p.weapons.lightning && p.weapons.lightning.evo && !p.weapons.stormfusion) {
+      pool.push({
+        type: 'fusion', id: 'stormfusion', materials: ['cyclone', 'lightning'], priority: 300,
+        icon: '⛈️', name: '★★ 뇌우의 지배자',
+        tag: '🔮 히든 융합!', tagClass: 'tag-fusion',
+        desc: '★태풍의 눈 + ★뇌신의 심판 융합! 먹구름 토네이도가 휘몰아치며 주변에 벼락을 쏟아냄 (무기 슬롯 +1 확보)',
+        hint: '⚡ 히든 조합 발견! 두 진화 무기가 궁극의 폭풍으로 융합됩니다'
+      });
+    }
+
     // Evolution check: own passive always works; partner's passive only works when teamEvoEnabled is ON!
     ownedW.forEach(wid => {
+      const defCheck = WEAPONS[wid];
+      if (!defCheck || !defCheck.pair) return;
       const st = p.weapons[wid];
       const def = WEAPONS[wid];
       const hasOwnPair = p.passives[def.pair] >= 1;
@@ -2556,6 +2577,16 @@
     if (kind === 'w') {
       const def = WEAPONS[id], st = me.weapons[id];
       if (!def || !st) return '';
+      if (def.hidden) {
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <b style="color:#facc15;">${def.evoIcon} ★★ ${def.evoName}</b>
+            <span style="color:#38bdf8;font-weight:800;">🔮 히든 융합</span>
+          </div>
+          <div style="color:#e2e8f0;">${def.evoDesc}</div>
+          <div style="color:#94a3b8;margin-top:3px;">조합: 🌀 ★태풍의 눈 + 🌩️ ★뇌신의 심판</div>
+        `;
+      }
       const pairP = PASSIVES[def.pair];
       const ownPairLv = me.passives[def.pair] || 0;
       const partner = players.length === 2 ? players[1 - me.idx] : null;
@@ -2746,7 +2777,7 @@
     const opts = levelUpChoices[myPlayerIdx] || [];
     opts.forEach((opt, idx) => {
       const btn = document.createElement('button');
-      btn.className = 'upgrade-card' + (opt.type === 'evolve' ? ' evo-card' : (opt.shared ? ' shared-card' : ''));
+      btn.className = 'upgrade-card' + (opt.type === 'fusion' ? ' fusion-card' : (opt.type === 'evolve' ? ' evo-card' : (opt.shared ? ' shared-card' : '')));
       btn.innerHTML = `
         <div class="upg-icon">${opt.icon}</div>
         <div class="upg-body">
@@ -2781,7 +2812,14 @@
     if (!opt) return;
 
     const p = players[pIdx];
-    if (opt.type === 'evolve') {
+    if (opt.type === 'fusion') {
+      if (opt.materials) opt.materials.forEach(mid => { delete p.weapons[mid]; });
+      p.weapons[opt.id] = { lv: MAX_LEVEL, evo: true, cd: 0.05 };
+      SFX.evolve();
+      const m = `⛈️ P${pIdx+1} 히든 융합 발동! [★★ ${WEAPONS[opt.id].evoName}]`;
+      showToast(m);
+      if (playMode === 'DUO_HOST') sendNet({ type: 'toast', msg: m });
+    } else if (opt.type === 'evolve') {
       p.weapons[opt.id].evo = true;
       SFX.evolve();
       const m = `★ P${pIdx+1} 무기 진화! [${WEAPONS[opt.id].evoName}]`;
@@ -3209,35 +3247,54 @@
       }
       case 'orbit': case 'aura': baseCd = 999; break;
       case 'cyclone': {
-        baseCd = evo ? 1.1 : 1.75;
-        const cnt = 2 + Math.floor(extraAmt / 2) + (evo ? 1 : 0);
-        const startAng = getAutoAimAngle(p, 520);
-        const life = (evo ? 2.6 : 2.0) * pDur;
-        const startDist = (evo ? 96 : 78) * Math.sqrt(area);
-        for (let i = 0; i < cnt; i++) {
-          const ang = startAng + (Math.PI * 2 * i) / cnt;
-          projectiles.push({
-            owner: p,
-            x: p.x + Math.cos(ang) * startDist,
-            y: p.y + Math.sin(ang) * startDist,
-            vx: 0, vy: 0,
-            r: (evo ? 34 : 25) * Math.sqrt(area),
-            dmg: 14 * dmgScale,
-            pierce: 999,
-            life,
-            maxLife: life,
-            color: col,
-            shape: 'cyclone',
-            spiral: true,
-            orbitAng: ang,
-            orbitDist: startDist,
-            orbitSpeed: evo ? 4.0 : 3.3,
-            expandSpeed: (evo ? 36 : 26) * Math.sqrt(area),
-            evoCyclone: evo,
-            kb: evo ? 3 : 8,
-            hitMap: new Map()
+        baseCd = evo ? 2.3 : 2.8;
+        const life = (evo ? 2.7 : 2.1) * pDur;
+        const rad = (evo ? 172 : 122) * Math.sqrt(area);
+        const existing = beams.find(b => b.type === 'typhoon_eye' && b.owner === p && b.w !== 2);
+        if (existing) {
+          existing.r = rad;
+          existing.dmg = (evo ? 19 : 13) * dmgScale;
+          existing.life = life;
+          existing.maxLife = life;
+          existing.w = evo ? 1 : 0;
+          existing.evo = evo ? 1 : 0;
+          existing.color = col;
+        } else {
+          beams.push({
+            type: 'typhoon_eye', owner: p, x: p.x, y: p.y, r: rad,
+            ang: Math.random() * Math.PI * 2, spread: 0,
+            w: evo ? 1 : 0, color: col, life, maxLife: life,
+            dmg: (evo ? 19 : 13) * dmgScale, tickCd: 0.05, boltCd: 0, evo: evo ? 1 : 0
           });
         }
+        break;
+      }
+      case 'stormfusion': {
+        baseCd = 2.0;
+        const life = 3.2 * pDur;
+        const rad = 225 * Math.sqrt(area);
+        const existing = beams.find(b => b.type === 'typhoon_eye' && b.owner === p && b.w === 2);
+        if (existing) {
+          existing.r = rad;
+          existing.dmg = 34 * dmgScale;
+          existing.life = life;
+          existing.maxLife = life;
+        } else {
+          beams.push({
+            type: 'typhoon_eye', owner: p, x: p.x, y: p.y, r: rad,
+            ang: Math.random() * Math.PI * 2, spread: 0,
+            w: 2, color: '#facc15', life, maxLife: life,
+            dmg: 34 * dmgScale, tickCd: 0.04, boltCd: 0.12, evo: 1
+          });
+        }
+        // Immediate opening thunderclap chains around the storm
+        const targets = findNearestEnemies(p.x, p.y, 4 + extraAmt, Math.max(460, rad * 1.4));
+        let px = p.x, py = p.y;
+        targets.forEach((e, idx) => {
+          beams.push({ type: 'bolt', x1: px, y1: py, x2: e.x, y2: e.y, color: idx % 2 === 0 ? '#facc15' : '#38bdf8', life: 0.24, maxLife: 0.24 });
+          dealDamage(p, e, 42 * dmgScale, 8, px, py);
+          px = e.x; py = e.y;
+        });
         break;
       }
       case 'lightning': {
@@ -3314,21 +3371,33 @@
         break;
       }
       case 'whip': {
-        baseCd = evo ? 0.65 : 1.15;
-        const len = 185 * area;
+        baseCd = evo ? 0.68 : 1.12;
+        const len = (evo ? 245 : 195) * area;
         const baseAng = getAutoAimAngle(p, 480);
         const dirs = (lv >= 3 || evo) ? [baseAng, baseAng + Math.PI] : [baseAng];
-        const halfW = (evo ? 36 : 24) * Math.sqrt(area);
-        dirs.forEach(ang => {
-          const x2 = p.x + Math.cos(ang) * len, y2 = p.y + Math.sin(ang) * len;
-          beams.push({ type: 'laser', x1: p.x, y1: p.y, x2, y2, w: (evo ? 28 : 18) * Math.sqrt(area), color: col, life: 0.2, maxLife: 0.2 });
-          const dx = x2 - p.x, dy = y2 - p.y, l2 = dx * dx + dy * dy;
-          enemies.forEach(e => {
-            const t = Math.max(0, Math.min(1, ((e.x - p.x) * dx + (e.y - p.y) * dy) / l2));
-            if (Math.hypot(e.x - (p.x + t * dx), e.y - (p.y + t * dy)) <= e.r + halfW) {
-              dealDamage(p, e, 30 * dmgScale, 15, p.x, p.y, 0, evo ? 1.0 : 0);
-            }
+        const halfW = (evo ? 36 : 26) * Math.sqrt(area);
+        const boomR = (evo ? 78 : 54) * Math.sqrt(area);
+        dirs.forEach((ang, idx) => {
+          const tipX = p.x + Math.cos(ang) * len, tipY = p.y + Math.sin(ang) * len;
+          beams.push({
+            type: 'whip_crack', owner: p, x: p.x, y: p.y, r: len,
+            ang, spread: idx % 2 === 0 ? 1 : -1,
+            w: (evo ? 26 : 18) * Math.sqrt(area), color: col,
+            life: 0.28, maxLife: 0.28, evo: evo ? 1 : 0
           });
+          const dx = tipX - p.x, dy = tipY - p.y, l2 = dx * dx + dy * dy || 1;
+          for (let j = 0; j < enemies.length; j++) {
+            const e = enemies[j];
+            if (e.hp <= 0) continue;
+            const t = Math.max(0, Math.min(1, ((e.x - p.x) * dx + (e.y - p.y) * dy) / l2));
+            const onWhip = Math.hypot(e.x - (p.x + t * dx), e.y - (p.y + t * dy)) <= e.r + halfW;
+            const inBoom = Math.hypot(e.x - tipX, e.y - tipY) <= e.r + boomR;
+            if (inBoom) {
+              dealDamage(p, e, (evo ? 42 : 34) * dmgScale, 20, tipX, tipY, 0, evo ? 1.2 : 0);
+            } else if (onWhip) {
+              dealDamage(p, e, 26 * dmgScale, 12, p.x, p.y, 0, evo ? 0.8 : 0);
+            }
+          }
         });
         break;
       }
@@ -3437,14 +3506,26 @@
         break;
       }
       case 'shadowdash': {
-        baseCd = evo ? 0.58 : 1.15;
+        baseCd = evo ? 0.56 : 1.08;
         const cnt = 2 + extraAmt + (evo ? 3 : 0), targets = findNearestEnemies(p.x, p.y, cnt, 540);
-        targets.forEach(e => {
-          const a = Math.random() * Math.PI * 2;
-          const len = (evo ? 84 : 60) * area;
-          beams.push({ type: 'laser', x1: e.x - Math.cos(a)*len, y1: e.y - Math.sin(a)*len, x2: e.x + Math.cos(a)*len, y2: e.y + Math.sin(a)*len, w: evo ? 12 : 8, color: col, life: 0.22, maxLife: 0.22 });
-          const rad = (evo ? 56 : 38) * area;
-          enemies.forEach(oe => { if (Math.hypot(oe.x-e.x, oe.y-e.y) <= rad+oe.r) dealDamage(p, oe, 30*dmgScale, 5, e.x, e.y); });
+        targets.forEach((e, idx) => {
+          const a = Math.atan2(e.y - p.y, e.x - p.x) + ((idx % 2 === 0 ? 1 : -1) * (0.45 + Math.random() * 0.55));
+          const len = (evo ? 102 : 76) * Math.sqrt(area);
+          const x1 = e.x - Math.cos(a) * len, y1 = e.y - Math.sin(a) * len;
+          const x2 = e.x + Math.cos(a) * len, y2 = e.y + Math.sin(a) * len;
+          beams.push({
+            type: 'assassin_slash', x1, y1, x2, y2,
+            ang: a, spread: idx % 2 === 0 ? 1 : -1,
+            w: (evo ? 22 : 16) * Math.sqrt(area), color: col,
+            life: 0.22, maxLife: 0.22, evo: evo ? 1 : 0
+          });
+          const rad = (evo ? 58 : 42) * Math.sqrt(area);
+          for (let j = 0; j < enemies.length; j++) {
+            const oe = enemies[j];
+            if (oe.hp > 0 && Math.hypot(oe.x - e.x, oe.y - e.y) <= rad + oe.r) {
+              dealDamage(p, oe, (evo ? 36 : 30) * dmgScale, 6, x1, y1);
+            }
+          }
         });
         break;
       }
@@ -3971,6 +4052,49 @@
             dealDamage(b.owner, e, b.dmg, 14, b.x, b.y, 0, b.lifesteal || 0);
           }
         }
+      } else if (b.type === 'whip_crack' && b.owner) {
+        b.x = b.owner.x;
+        b.y = b.owner.y;
+      } else if (b.type === 'typhoon_eye' && b.owner) {
+        b.x = b.owner.x;
+        b.y = b.owner.y;
+        const spinSpd = b.w === 2 ? 5.6 : (b.w === 1 ? 4.8 : 3.9);
+        b.ang = (b.ang || 0) + dt * spinSpd;
+        b.tickCd = (b.tickCd || 0) - dt;
+        if (b.tickCd <= 0) {
+          b.tickCd = b.w === 2 ? 0.20 : 0.25;
+          const r2 = b.r;
+          for (let j = 0; j < enemies.length; j++) {
+            const e = enemies[j];
+            if (e.hp <= 0) continue;
+            const d = Math.hypot(e.x - b.x, e.y - b.y);
+            if (d <= r2 + e.r) {
+              dealDamage(b.owner, e, b.dmg, b.w >= 1 ? 5 : 9, b.x, b.y);
+            }
+          }
+        }
+        if (b.w === 2) {
+          b.boltCd = (b.boltCd || 0) - dt;
+          if (b.boltCd <= 0) {
+            b.boltCd = 0.36;
+            const strikeTargets = findNearestEnemies(b.x, b.y, 3, b.r * 1.25);
+            for (let k = 0; k < strikeTargets.length; k++) {
+              const te = strikeTargets[k];
+              const skyX = te.x + (Math.random() - 0.5) * 44;
+              const skyY = te.y - 125 - Math.random() * 45;
+              beams.push({
+                type: 'bolt', x1: skyX, y1: skyY, x2: te.x, y2: te.y,
+                color: k % 2 === 0 ? '#facc15' : '#38bdf8', life: 0.22, maxLife: 0.22
+              });
+              dealDamage(b.owner, te, b.dmg * 1.45, 7, b.x, b.y);
+            }
+          }
+        }
+      }
+    }
+    if (beams.length > 72) {
+      for (let i = 0; i < beams.length && beams.length > 72; i++) {
+        if (beams[i].type !== 'typhoon_eye') { beams.splice(i, 1); i--; }
       }
     }
 
@@ -4433,6 +4557,80 @@
   }
 
   // ==================== FULL-SCREEN SINGLE-VIEWPORT RENDERING ====================
+  // Pre-rendered Offscreen Typhoon Eye Sprites (1 drawImage per frame = ultra-fast mobile FPS!)
+  const TYPHOON_SPRITES = (() => {
+    function buildSprite(mode) {
+      const sz = 256, c = document.createElement('canvas');
+      c.width = sz; c.height = sz;
+      const g = c.getContext('2d');
+      const cx = sz / 2, cy = sz / 2;
+
+      const bg = g.createRadialGradient(cx, cy, 12, cx, cy, 124);
+      if (mode === 2) {
+        bg.addColorStop(0.0,  'rgba(15, 23, 42, 0.02)');
+        bg.addColorStop(0.16, 'rgba(250, 204, 21, 0.22)');
+        bg.addColorStop(0.35, 'rgba(30, 58, 138, 0.36)');
+        bg.addColorStop(0.68, 'rgba(51, 65, 85, 0.28)');
+        bg.addColorStop(1.0,  'rgba(15, 23, 42, 0)');
+      } else if (mode === 1) {
+        bg.addColorStop(0.0,  'rgba(15, 23, 42, 0.02)');
+        bg.addColorStop(0.16, 'rgba(241, 245, 249, 0.26)');
+        bg.addColorStop(0.45, 'rgba(148, 163, 184, 0.24)');
+        bg.addColorStop(0.78, 'rgba(71, 85, 105, 0.16)');
+        bg.addColorStop(1.0,  'rgba(30, 41, 59, 0)');
+      } else {
+        bg.addColorStop(0.0,  'rgba(15, 23, 42, 0.02)');
+        bg.addColorStop(0.18, 'rgba(226, 232, 240, 0.24)');
+        bg.addColorStop(0.50, 'rgba(148, 163, 184, 0.19)');
+        bg.addColorStop(0.82, 'rgba(100, 116, 139, 0.11)');
+        bg.addColorStop(1.0,  'rgba(71, 85, 105, 0)');
+      }
+      g.fillStyle = bg;
+      g.beginPath(); g.arc(cx, cy, 124, 0, Math.PI * 2); g.fill();
+
+      const arms = mode === 2 ? 7 : (mode === 1 ? 6 : 5);
+      g.lineCap = 'round';
+      for (let layer = 0; layer < 2; layer++) {
+        for (let a = 0; a < arms; a++) {
+          const baseA = (Math.PI * 2 * a) / arms + layer * 0.34;
+          const steps = 26;
+          for (let k = 0; k < steps - 1; k++) {
+            const t1 = k / steps, t2 = (k + 1) / steps;
+            const r1 = 18 + t1 * 102, r2 = 18 + t2 * 102;
+            const ang1 = baseA + t1 * 3.1, ang2 = baseA + t2 * 3.1;
+            const fade = Math.sin(t1 * Math.PI);
+            g.beginPath();
+            g.moveTo(cx + Math.cos(ang1) * r1, cy + Math.sin(ang1) * r1);
+            g.lineTo(cx + Math.cos(ang2) * r2, cy + Math.sin(ang2) * r2);
+            if (mode === 2) {
+              const isGold = (layer === 1 && a % 2 === 0);
+              const isCyan = (layer === 1 && a % 2 === 1);
+              g.strokeStyle = isGold
+                ? `rgba(250, 204, 21, ${(0.52 * fade).toFixed(3)})`
+                : (isCyan ? `rgba(56, 189, 248, ${(0.45 * fade).toFixed(3)})` : `rgba(148, 163, 184, ${(0.46 * fade).toFixed(3)})`);
+              g.lineWidth = layer === 0 ? (15 * fade + 3) : (6.5 * fade + 1.5);
+            } else {
+              g.strokeStyle = layer === 0
+                ? `rgba(203, 213, 225, ${((mode === 1 ? 0.52 : 0.44) * fade).toFixed(3)})`
+                : `rgba(248, 250, 252, ${((mode === 1 ? 0.42 : 0.34) * fade).toFixed(3)})`;
+              g.lineWidth = layer === 0 ? (14 * fade + 3) : (5.5 * fade + 1.2);
+            }
+            g.stroke();
+          }
+        }
+      }
+
+      g.beginPath();
+      g.arc(cx, cy, 22, 0, Math.PI * 2);
+      g.strokeStyle = mode === 2 ? 'rgba(254, 240, 138, 0.55)' : 'rgba(241, 245, 249, 0.52)';
+      g.lineWidth = 4.5;
+      g.stroke();
+
+      return c;
+    }
+    return [buildSprite(0), buildSprite(1), buildSprite(2)];
+  })();
+
   function render() {
     ctx.clearRect(0, 0, W, H);
     const me = players[myPlayerIdx];
@@ -4899,7 +5097,154 @@
       const b = beams[i];
       const alpha = Math.max(0, b.life / (b.maxLife || 1));
       ctx.save();
-      if (b.type === 'sword_swing') {
+      if (b.type === 'typhoon_eye') {
+        const ageFrac = 1 - alpha;
+        let visAlpha = 0.86, scale = 1.0;
+        if (ageFrac < 0.14) {
+          const f = ageFrac / 0.14;
+          visAlpha = 0.86 * f;
+          scale = 0.55 + 0.45 * f;
+        } else if (ageFrac > 0.78) {
+          const d = (ageFrac - 0.78) / 0.22;
+          visAlpha = 0.86 * Math.max(0, 1 - d);
+          scale = 1 + d * 0.22;
+        }
+        const mode = b.w === 2 ? 2 : (b.w === 1 ? 1 : 0);
+        const rr = b.r * scale;
+        const spr = TYPHOON_SPRITES[mode];
+        ctx.translate(b.x, b.y);
+        ctx.save();
+        ctx.rotate(b.ang || 0);
+        ctx.globalAlpha = visAlpha;
+        ctx.drawImage(spr, -rr, -rr, rr * 2, rr * 2);
+        ctx.restore();
+
+        if (mode >= 1) {
+          const dCnt = mode === 2 ? 12 : 9;
+          ctx.fillStyle = mode === 2 ? '#fde047' : '#e2e8f0';
+          ctx.globalAlpha = visAlpha * 0.72;
+          for (let d = 0; d < dCnt; d++) {
+            const da = (b.ang || 0) * 1.45 + (Math.PI * 2 * d) / dCnt;
+            const dr = rr * (0.48 + (d % 3) * 0.18);
+            const sz = d % 2 === 0 ? 4 : 2.5;
+            ctx.fillRect(Math.cos(da) * dr - sz * 0.5, Math.sin(da) * dr - sz * 0.5, sz, sz);
+          }
+        }
+        if (mode === 2 && visAlpha > 0.15) {
+          ctx.lineWidth = 2.2;
+          for (let a = 0; a < 2; a++) {
+            const arcA = (b.ang || 0) * 2.3 + a * Math.PI + Math.sin(elapsed * 18 + a) * 0.5;
+            const rA = rr * 0.36, rB = rr * 0.84;
+            const midA = arcA + 0.25;
+            ctx.strokeStyle = a === 0 ? '#facc15' : '#38bdf8';
+            ctx.globalAlpha = visAlpha * (0.55 + 0.35 * Math.sin(elapsed * 32 + a * 3));
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(arcA) * rA, Math.sin(arcA) * rA);
+            ctx.lineTo(Math.cos(midA) * (rA + rB) * 0.48, Math.sin(midA) * (rA + rB) * 0.48);
+            ctx.lineTo(Math.cos(arcA + 0.42) * rB, Math.sin(arcA + 0.42) * rB);
+            ctx.stroke();
+          }
+        }
+      } else if (b.type === 'whip_crack') {
+        const prog = 1 - alpha;
+        const flip = (b.spread || 1) >= 0 ? 1 : -1;
+        const reach = b.r * Math.min(1, prog * 2.6);
+        const waveAmp = (b.evo ? 44 : 32) * (1 - prog * 0.65) * flip;
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.ang || 0);
+
+        ctx.lineCap = 'round';
+        const c1x = reach * 0.33, c1y = waveAmp;
+        const c2x = reach * 0.68, c2y = -waveAmp * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(c1x, c1y, c2x, c2y, reach, 0);
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.strokeStyle = b.evo ? '#f97316' : b.color;
+        ctx.lineWidth = Math.max(8, (b.w || 18) * 0.85);
+        ctx.stroke();
+
+        ctx.globalAlpha = Math.min(1, alpha * 1.25);
+        ctx.strokeStyle = b.evo ? '#fef08a' : '#fff7ed';
+        ctx.lineWidth = Math.max(3, (b.w || 18) * 0.28);
+        ctx.stroke();
+
+        if (prog >= 0.28) {
+          const bp = Math.min(1, (prog - 0.28) / 0.72);
+          const bAlpha = (1 - bp);
+          const bRad = (b.evo ? 74 : 52) * (0.35 + bp * 0.85);
+          ctx.globalAlpha = bAlpha * 0.85;
+          ctx.strokeStyle = b.evo ? '#facc15' : '#fb923c';
+          ctx.lineWidth = Math.max(2, (1 - bp) * (b.evo ? 7 : 5));
+          ctx.beginPath(); ctx.arc(reach, 0, bRad, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.globalAlpha = bAlpha * 0.95;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1.5, (1 - bp) * 3.5);
+          ctx.beginPath(); ctx.arc(reach, 0, bRad * 0.62, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.2;
+          for (let k = 0; k < 5; k++) {
+            const sa = -1.2 + k * 0.6;
+            ctx.beginPath();
+            ctx.moveTo(reach + Math.cos(sa) * bRad * 0.4, Math.sin(sa) * bRad * 0.4);
+            ctx.lineTo(reach + Math.cos(sa) * bRad * 1.15, Math.sin(sa) * bRad * 1.15);
+            ctx.stroke();
+          }
+        }
+      } else if (b.type === 'assassin_slash') {
+        const prog = 1 - alpha;
+        const dx = b.x2 - b.x1, dy = b.y2 - b.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const ang = Math.atan2(dy, dx);
+        const curveSign = (b.spread || 1) >= 0 ? 1 : -1;
+        ctx.translate(b.x1, b.y1);
+        ctx.rotate(ang);
+
+        const dashT = Math.min(1, prog * 2.5);
+        for (let k = 0; k < 3; k++) {
+          const ot = Math.max(0, dashT - k * 0.22);
+          const ox = len * ot;
+          const oy = Math.sin(ot * Math.PI) * 14 * curveSign;
+          const orbR = (b.evo ? 20 : 15) * (1 - k * 0.18);
+          const orbA = alpha * (0.58 - k * 0.15);
+          if (orbA <= 0.02) continue;
+          ctx.globalAlpha = orbA * 0.55;
+          ctx.fillStyle = '#020617';
+          ctx.beginPath(); ctx.arc(ox, oy, orbR * 1.45, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = orbA * 0.85;
+          ctx.fillStyle = b.evo ? '#3b0764' : '#1e1b4b';
+          ctx.beginPath(); ctx.arc(ox, oy, orbR * 0.85, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const bend = (b.evo ? 24 : 17) * curveSign;
+        const thick = (b.evo ? 11 : 7.5) * (0.4 + 0.6 * alpha);
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(len * 0.5, bend - thick, len * dashT, 0);
+        ctx.quadraticCurveTo(len * 0.5, bend + thick, 0, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = Math.min(1, alpha * 1.25);
+        ctx.strokeStyle = b.evo ? '#e879f9' : '#818cf8';
+        ctx.lineWidth = b.evo ? 3.2 : 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(len * 0.5, bend, len * dashT, 0);
+        ctx.stroke();
+
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(len * 0.15, bend * 0.25);
+        ctx.quadraticCurveTo(len * 0.5, bend, len * Math.min(0.95, dashT), bend * 0.15);
+        ctx.stroke();
+      } else if (b.type === 'sword_swing') {
         const trailStart = Math.max(b.startAng, b.ang - (b.evo ? 1.55 : 1.05));
         // Fading crescent motion trail behind the swinging blade
         ctx.beginPath();
